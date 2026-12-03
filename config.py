@@ -39,4 +39,4 @@ class Config:
 
     APP_NAME = "Resonance"
     PORT = int(os.environ.get("FLASK_PORT", "5000"))
-    DEBUG = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    DEBUG = os.environ.get("FLASK_DEBUG", "true").lower() == "true"
