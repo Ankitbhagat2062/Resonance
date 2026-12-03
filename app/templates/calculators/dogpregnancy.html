@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Dog Pregnancy Calculator — Resonance{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="justify-between mb-4">
+      <div>
+        <p class="kicker">Gestation Calendar</p>
+        <h1 class="display-hero">{{ calc.name }}</h1>
+      </div>
+      <a href="{{ url_for('calculators.home') }}" class="btn btn-secondary btn-sm">All Calculators</a>
+    </div>
+
+    <div class="split-asymmetric mt-4">
+      <div class="card">
+        <h2 class="display-h3 mb-3">Enter Breeding Date</h2>
+        <form method="post" action="{{ url_for('calculators.show', calculatorname='dogpregnancy') }}" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="field">
+            <label for="breeding_date">Date of Breeding</label>
+            <input id="breeding_date" name="breeding_date" type="date" class="input" value="{{ inputs.breeding_date }}" required />
+          </div>
+          <button type="submit" class="btn btn-primary">Calculate Whelping Calendar</button>
+        </form>
+      </div>
+
+      {% if result %}
+        <div class="card">
+          <p class="kicker">63-Day Gestation Timeline</p>
+          <div class="kpi-strip">
+            <div class="kpi-cell">
+              <div class="kpi-value">Day {{ result.gestation_day }}</div>
+              <div class="kpi-label">Current Gestation</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-value">{{ result.days_remaining }}</div>
+              <div class="kpi-label">Days to Day 63</div>
+            </div>
+            <div class="kpi-cell" style="grid-column: span 2;">
+              <div class="kpi-value" style="font-size:1.3rem;">{{ result.due_date }}</div>
+              <div class="kpi-label">Window: {{ result.window_start }} – {{ result.window_end }}</div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <div class="justify-between" style="font-size:0.88rem; margin-bottom:8px;">
+              <strong>{{ result.trimester }}</strong>
+              <span class="tabular-nums">Nutrition: {{ result.calorie_multiplier }}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: {{ result.progress_pct }}%;"></div>
+            </div>
+          </div>
+
+          <div class="table-wrap mt-4">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>Date</th>
+                  <th>Milestone</th>
+                  <th>Care Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for m in result.milestones %}
+                  <tr>
+                    <td class="tabular-nums">{{ m.day }}</td>
+                    <td style="white-space:nowrap;">{{ m.date }}</td>
+                    <td><strong>{{ m.title }}</strong></td>
+                    <td>{{ m.note }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

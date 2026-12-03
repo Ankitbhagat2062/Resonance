@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Breed Matching Quiz — Resonance{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="split-hero">
+      <div style="display:flex; flex-direction:column; justify-content:center;">
+        <p class="kicker">Breed Compatibility Engine</p>
+        <h1 class="display-hero">Discover the dog breed shaped for your daily rhythm.</h1>
+        <p class="lead mt-3">
+          Our matching engine evaluates eight practical lifestyle dimensions—space, daily movement, grooming comfort, experience, climate, and family balance—before ranking your Top 3 breeds.
+        </p>
+
+        {% if existing_result %}
+          <div class="card mt-4" style="background:var(--bg-accent-soft); border-color:#B7D3C4;">
+            <p class="kicker" style="margin-bottom:4px;">Quiz Already Completed</p>
+            <h2 class="display-h3">Top Match: {{ existing_result.top_3[0].name }} ({{ existing_result.top_3[0].score }}%)</h2>
+            <p style="font-size:0.92rem; color:var(--ink-secondary); margin-top:6px;">
+              {{ existing_result.report_summary }}
+            </p>
+            <div class="flex-row mt-3">
+              <a href="{{ url_for('quiz.result') }}" class="btn btn-primary">View Full Report</a>
+              <form method="post" action="{{ url_for('quiz.restart') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-secondary">Restart Quiz</button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <div class="flex-row mt-4">
+            <a href="{{ url_for('quiz.start') }}" class="btn btn-primary">Start Quiz</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="media-frame ratio-4-3" style="height:100%;">
+        <img
+          src="{{ url_for('static', filename='images/quiz_breeds.jpg') }}"
+          alt="Australian Shepherd, French Bulldog, and Vizsla sitting calmly on a limestone bench"
+          referrerpolicy="no-referrer"
+        />
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <p class="kicker">How the Matching Engine Works</p>
+      <h2 class="display-h2 mb-4">Three Steps to Your Breed Dossier</h2>
+      <div class="grid grid-3">
+        <div class="card">
+          <p class="kicker">01. Lifestyle Profiling</p>
+          <h3 class="display-h3">Eight Concrete Questions</h3>
+          <p style="color:var(--ink-secondary); margin-top:8px;">
+            Tell us about your apartment or yard, daily walking hours, shedding tolerance, climate, and household members.
+          </p>
+        </div>
+        <div class="card">
+          <p class="kicker">02. Multi-Factor Scoring</p>
+          <h3 class="display-h3">Weighted Compatibility</h3>
+          <p style="color:var(--ink-secondary); margin-top:8px;">
+            Each breed profile is scored across energy parity, spatial comfort, training demand, and temperament fit.
+          </p>
+        </div>
+        <div class="card">
+          <p class="kicker">03. Delivered Report</p>
+          <h3 class="display-h3">Top 3 Breeds &amp; Reasoning</h3>
+          <p style="color:var(--ink-secondary); margin-top:8px;">
+            Enter your name and email to receive your complete Top 3 breed breakdown with care focus and match rationale.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

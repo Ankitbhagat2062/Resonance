@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Canine Calculators Hub — Resonance{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <p class="kicker">Six Precision Tools</p>
+    <h1 class="display-hero" style="max-width: 22ch;">Canine Health, Nutrition &amp; Growth Calculators</h1>
+    <p class="lead mt-3">
+      Select any specialized calculator below. Every calculation updates your personal Resonance usage profile so your dashboard highlights your most-used tools.
+    </p>
+
+    <div class="grid grid-3 mt-6">
+      {% for calc in calculators %}
+        <div class="card card-link">
+          <div>
+            <div class="muted-meta">
+              <span>0{{ loop.index }}</span>
+              <span aria-hidden="true">·</span>
+              <span>{{ calc.category }}</span>
+            </div>
+            <h2 class="display-h3 mt-2">{{ calc.name }}</h2>
+            <p style="font-size:0.94rem; color:var(--ink-secondary); margin-top:8px;">{{ calc.summary }}</p>
+            <ul style="margin:14px 0 0 18px; padding:0; color:var(--ink-muted); font-size:0.86rem; display:grid; gap:4px;">
+              {% for feat in calc.features %}
+                <li>{{ feat }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="mt-4">
+            <a href="{{ url_for('calculators.show', calculatorname=calc.slug) }}" class="btn btn-primary btn-sm">Open {{ calc.short_name }}</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

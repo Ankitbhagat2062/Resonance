@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}403 Forbidden — Resonance{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <p class="kicker">Error 403</p>
+    <h1 class="display-hero">Access Restricted</h1>
+    <p class="lead mt-3">
+      You do not have permission to view this administrative page. Sign in with an authorized account or return to your companion dashboard.
+    </p>
+    <div class="flex-row mt-4">
+      <a href="{{ url_for('public.home') }}" class="btn btn-primary">Return Home</a>
+      <a href="{{ url_for('auth.profile') }}" class="btn btn-secondary">Go to Profile</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

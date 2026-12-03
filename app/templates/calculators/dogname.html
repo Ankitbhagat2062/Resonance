@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Dog Name Generator — Resonance{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="justify-between mb-4">
+      <div>
+        <p class="kicker">Identity &amp; Recall</p>
+        <h1 class="display-hero">{{ calc.name }}</h1>
+      </div>
+      <a href="{{ url_for('calculators.home') }}" class="btn btn-secondary btn-sm">All Calculators</a>
+    </div>
+
+    <div class="split-asymmetric mt-4">
+      <div class="card">
+        <h2 class="display-h3 mb-3">Filter Curated Names</h2>
+        <form method="post" action="{{ url_for('calculators.show', calculatorname='dogname') }}" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="field">
+            <label for="style">Naming Heritage</label>
+            <select id="style" name="style" class="select">
+              <option value="all" {% if inputs.style == 'all' %}selected{% endif %}>All Collections</option>
+              <option value="nature" {% if inputs.style == 'nature' %}selected{% endif %}>Botanical &amp; Woodland</option>
+              <option value="classic" {% if inputs.style == 'classic' %}selected{% endif %}>Classic Heritage</option>
+              <option value="literary" {% if inputs.style == 'literary' %}selected{% endif %}>Literary</option>
+              <option value="playful" {% if inputs.style == 'playful' %}selected{% endif %}>Playful &amp; Bright</option>
+              <option value="nordic" {% if inputs.style == 'nordic' %}selected{% endif %}>Nordic Minimalist</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gender">Name Style</label>
+            <select id="gender" name="gender" class="select">
+              <option value="all" {% if inputs.gender == 'all' %}selected{% endif %}>Any</option>
+              <option value="female" {% if inputs.gender == 'female' %}selected{% endif %}>Female</option>
+              <option value="male" {% if inputs.gender == 'male' %}selected{% endif %}>Male</option>
+              <option value="unisex" {% if inputs.gender == 'unisex' %}selected{% endif %}>Unisex</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="coat">Coat Tone</label>
+            <select id="coat" name="coat" class="select">
+              <option value="any" {% if inputs.coat == 'any' %}selected{% endif %}>Any Coat</option>
+              <option value="golden" {% if inputs.coat == 'golden' %}selected{% endif %}>Golden / Amber</option>
+              <option value="black" {% if inputs.coat == 'black' %}selected{% endif %}>Black / Dark Brindle</option>
+              <option value="white" {% if inputs.coat == 'white' %}selected{% endif %}>Cream / White</option>
+              <option value="merle" {% if inputs.coat == 'merle' %}selected{% endif %}>Merle / Spotted</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Generate Names</button>
+        </form>
+      </div>
+
+      {% if result %}
+        <div class="card">
+          <p class="kicker">Suggested Names</p>
+          <p style="font-size:0.92rem; color:var(--ink-secondary); margin-bottom:18px;">{{ result.coat_note }}</p>
+          <div class="grid grid-2">
+            {% for item in result.names %}
+              <div style="padding:14px; border:1px solid var(--border-hairline); border-radius:var(--radius-sm); background:var(--bg-canvas);">
+                <div class="muted-meta">
+                  <span>{{ item.style|title }}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{{ item.gender|title }}</span>
+                </div>
+                <h3 class="display-h3 mt-1">{{ item.name }}</h3>
+                <p style="font-size:0.86rem; color:var(--ink-secondary); margin-top:4px;">{{ item.meaning }}</p>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Canine Care Journal — Resonance{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="split-hero">
+      <div style="display:flex; flex-direction:column; justify-content:center;">
+        <p class="kicker">Resonance Care Journal</p>
+        <h1 class="display-hero">{{ featured_article.title }}</h1>
+        <div class="muted-meta mt-2">
+          <span>{{ featured_article.category }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ featured_article.author }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ featured_article.read_time }}</span>
+        </div>
+        <p class="lead mt-3">{{ featured_article.excerpt }}</p>
+        <div class="flex-row mt-4">
+          <a href="{{ url_for('blog.article', article_id=featured_article.id) }}" class="btn btn-primary">Start Reading</a>
+        </div>
+      </div>
+
+      <div class="media-frame ratio-4-3" style="height:100%;">
+        <img src="{{ featured_article.image }}" alt="{{ featured_article.image_alt }}" referrerpolicy="no-referrer" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-border">
+  <div class="container">
+    <div class="justify-between mb-4">
+      <div>
+        <p class="kicker">Editorial Archive</p>
+        <h2 class="display-h2">All Care Articles</h2>
+      </div>
+
+      <div class="flex-row" role="group" aria-label="Filter articles by category">
+        <button type="button" class="btn btn-primary btn-sm" data-blog-filter="all">All Topics</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-blog-filter="Longevity Science">Longevity Science</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-blog-filter="Canine Nutrition">Canine Nutrition</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-blog-filter="Development">Development</button>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      {% for article in articles %}
+        <article class="card card-link" data-article-category="{{ article.category }}">
+          <div>
+            <div class="media-frame ratio-4-3 mb-3">
+              <img src="{{ article.image }}" alt="{{ article.image_alt }}" referrerpolicy="no-referrer" />
+            </div>
+            <div class="muted-meta">
+              <span>{{ article.category }}</span>
+              <span aria-hidden="true">·</span>
+              <span>{{ article.published }}</span>
+              <span aria-hidden="true">·</span>
+              <span>{{ article.read_time }}</span>
+            </div>
+            <h3 class="display-h3 mt-2">{{ article.title }}</h3>
+            <p style="font-size: 0.94rem; color: var(--ink-secondary); margin-top: 8px;">{{ article.excerpt }}</p>
+          </div>
+          <div class="mt-3">
+            <a href="{{ url_for('blog.article', article_id=article.id) }}" class="btn btn-secondary btn-sm">Start Reading</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="mt-6" style="padding-top: 32px; border-top: 1px solid var(--border-hairline);">
+      <p class="kicker">Suggested Calculators</p>
+      <h2 class="display-h2 mb-4">Recommended Tools to Pair With Your Reading</h2>
+      <div class="grid grid-3">
+        {% for calc in random_calculators %}
+          <a href="{{ url_for('calculators.show', calculatorname=calc.slug) }}" class="card card-link">
+            <div>
+              <div class="muted-meta"><span>{{ calc.category }}</span></div>
+              <h3 class="display-h3 mt-2">{{ calc.name }}</h3>
+              <p style="font-size:0.9rem; color:var(--ink-secondary); margin-top:8px;">{{ calc.summary }}</p>
+            </div>
+            <span style="font-size:0.86rem; font-weight:600; color:var(--accent); margin-top:12px;">Open Tool &rarr;</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

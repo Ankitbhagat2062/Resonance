@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Contact — Resonance{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="split-asymmetric">
+      <div>
+        <p class="kicker">Contact Us</p>
+        <h1 class="display-hero">Write to the Resonance team.</h1>
+        <p class="lead mt-3">
+          Questions about a calculator formula, breed profile request, or editorial feedback? Send a note directly to our stewardship team.
+        </p>
+
+        <div class="card mt-4">
+          <h3 class="display-h3">Direct Channels</h3>
+          <dl style="margin: 14px 0 0 0; display: grid; gap: 10px; font-size: 0.94rem;">
+            <div>
+              <dt style="font-weight: 600; color: var(--ink-primary);">Editorial &amp; Calculators</dt>
+              <dd style="margin: 2px 0 0 0; color: var(--ink-secondary);">care@resonance.pet</dd>
+            </div>
+            <div>
+              <dt style="font-weight: 600; color: var(--ink-primary);">Response Window</dt>
+              <dd style="margin: 2px 0 0 0; color: var(--ink-secondary);">Monday – Friday, within 1–2 business days</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="display-h3 mb-3">Send a Message</h2>
+        <form method="post" action="{{ url_for('public.contact') }}" class="form-stack" novalidate>
+          {{ form.csrf_token }}
+          <div class="field">
+            <label for="name">Full Name</label>
+            <input id="name" name="name" type="text" class="input" value="{{ form.name.data or '' }}" required />
+            {% for err in form.name.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input id="email" name="email" type="email" class="input" value="{{ form.email.data or '' }}" required />
+            {% for err in form.email.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+          <div class="field">
+            <label for="subject">Subject</label>
+            <input id="subject" name="subject" type="text" class="input" value="{{ form.subject.data or '' }}" required />
+            {% for err in form.subject.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+          <div class="field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" class="textarea" required>{{ form.message.data or '' }}</textarea>
+            {% for err in form.message.errors %}<span class="field-error">{{ err }}</span>{% endfor %}
+          </div>
+          <button type="submit" class="btn btn-primary">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

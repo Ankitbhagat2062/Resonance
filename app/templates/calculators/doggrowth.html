@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Dog Growth Tracker — Resonance{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="justify-between mb-4">
+      <div>
+        <p class="kicker">Development Calculator</p>
+        <h1 class="display-hero">{{ calc.name }}</h1>
+      </div>
+      <a href="{{ url_for('calculators.home') }}" class="btn btn-secondary btn-sm">All Calculators</a>
+    </div>
+
+    <div class="split-asymmetric mt-4">
+      <div class="card">
+        <h2 class="display-h3 mb-3">Current Growth Inputs</h2>
+        <form method="post" action="{{ url_for('calculators.show', calculatorname='doggrowth') }}" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="field">
+            <label for="age_weeks">Puppy Age (Weeks, 4–104)</label>
+            <input id="age_weeks" name="age_weeks" type="number" min="4" max="104" class="input" value="{{ inputs.age_weeks }}" required />
+          </div>
+          <div class="field">
+            <label for="current_weight_lbs">Current Weight (lbs)</label>
+            <input id="current_weight_lbs" name="current_weight_lbs" type="number" step="0.5" min="1" max="200" class="input" value="{{ inputs.current_weight_lbs }}" required />
+          </div>
+          <div class="field">
+            <label for="size_class">Expected Breed Size Class</label>
+            <select id="size_class" name="size_class" class="select">
+              <option value="toy" {% if inputs.size_class == 'toy' %}selected{% endif %}>Toy (&lt; 12 lbs)</option>
+              <option value="small" {% if inputs.size_class == 'small' %}selected{% endif %}>Small (12–25 lbs)</option>
+              <option value="medium" {% if inputs.size_class == 'medium' %}selected{% endif %}>Medium (26–55 lbs)</option>
+              <option value="large" {% if inputs.size_class == 'large' %}selected{% endif %}>Large (56–90 lbs)</option>
+              <option value="giant" {% if inputs.size_class == 'giant' %}selected{% endif %}>Giant (90+ lbs)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Evaluate Growth Curve</button>
+        </form>
+      </div>
+
+      {% if result %}
+        <div class="card">
+          <p class="kicker">Skeletal Maturity Estimate</p>
+          <div class="kpi-strip">
+            <div class="kpi-cell">
+              <div class="kpi-value">{{ result.maturity_percent }}%</div>
+              <div class="kpi-label">Adult Size Reached</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-value">{{ result.projected_adult_lbs }} lb</div>
+              <div class="kpi-label">Projected Adult Weight</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-value">{{ result.remaining_lbs }} lb</div>
+              <div class="kpi-label">Remaining Gain</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-value">{{ result.weeks_to_closure }} wk</div>
+              <div class="kpi-label">To Plate Closure</div>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <div class="justify-between" style="font-size:0.88rem; margin-bottom:8px;">
+              <strong>Development Phase: {{ result.phase }}</strong>
+              <span class="tabular-nums">{{ result.maturity_percent }}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: {{ result.maturity_percent }}%;"></div>
+            </div>
+            <p style="font-size:0.9rem; color:var(--ink-secondary); margin-top:12px;">
+              Estimated growth plate closure around week <span class="tabular-nums">{{ result.growth_plate_closure_weeks }}</span> ({{ result.size_label }}).
+            </p>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

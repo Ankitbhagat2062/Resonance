@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy — Resonance{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <p class="kicker">Legal &amp; Data Stewardship</p>
+    <h1 class="display-hero">Privacy Policy</h1>
+    <p class="muted-meta mt-2">
+      <span>Effective Date: November 2026</span>
+      <span aria-hidden="true">·</span>
+      <span>Resonance Canine Care</span>
+    </p>
+
+    <div class="reading-prose mt-4">
+      <p>
+        Resonance collects only the information required to operate your account, store companion dog profiles you explicitly create, track your most used calculators and journal reads for your personal dashboard, and deliver your requested breed match report.
+      </p>
+      <h2 class="display-h3 mt-4 mb-2">How We Protect Account Data</h2>
+      <p>
+        Account passwords are salted and hashed server-side before storage, session cookies are marked HttpOnly, all form mutations enforce CSRF token validation, and sensitive quiz report email addresses are encrypted at rest with symmetric Fernet cryptography.
+      </p>
+      <h2 class="display-h3 mt-4 mb-2">Your Right to Update or Delete</h2>
+      <p>
+        From your Profile dashboard, you can edit your profile fields, add or update companion dog records, clear your calculator and reading history, or permanently delete your entire account at any time.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

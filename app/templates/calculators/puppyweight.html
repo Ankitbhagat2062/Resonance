@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Puppy Weight Predictor — Resonance{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="justify-between mb-4">
+      <div>
+        <p class="kicker">Adult Weight Trajectory</p>
+        <h1 class="display-hero">{{ calc.name }}</h1>
+      </div>
+      <a href="{{ url_for('calculators.home') }}" class="btn btn-secondary btn-sm">All Calculators</a>
+    </div>
+
+    <div class="split-asymmetric mt-4">
+      <div class="card">
+        <h2 class="display-h3 mb-3">Puppy Measurements</h2>
+        <form method="post" action="{{ url_for('calculators.show', calculatorname='puppyweight') }}" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="field">
+            <label for="age_weeks">Puppy Age (Weeks)</label>
+            <input id="age_weeks" name="age_weeks" type="number" min="4" max="52" class="input" value="{{ inputs.age_weeks }}" required />
+          </div>
+          <div class="field">
+            <label for="current_weight_lbs">Current Weight (lbs)</label>
+            <input id="current_weight_lbs" name="current_weight_lbs" type="number" step="0.5" min="1" max="120" class="input" value="{{ inputs.current_weight_lbs }}" required />
+          </div>
+          <div class="field">
+            <label for="size_class">Breed Size Category</label>
+            <select id="size_class" name="size_class" class="select">
+              <option value="toy" {% if inputs.size_class == 'toy' %}selected{% endif %}>Toy (&lt; 12 lbs)</option>
+              <option value="small" {% if inputs.size_class == 'small' %}selected{% endif %}>Small (12–25 lbs)</option>
+              <option value="medium" {% if inputs.size_class == 'medium' %}selected{% endif %}>Medium (26–55 lbs)</option>
+              <option value="large" {% if inputs.size_class == 'large' %}selected{% endif %}>Large (56–90 lbs)</option>
+              <option value="giant" {% if inputs.size_class == 'giant' %}selected{% endif %}>Giant (90+ lbs)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Predict Adult Weight</button>
+        </form>
+      </div>
+
+      {% if result %}
+        <div class="card">
+          <p class="kicker">Projected Adult Range</p>
+          <div class="kpi-strip">
+            <div class="kpi-cell">
+              <div class="kpi-value">{{ result.estimated_lbs }} lb</div>
+              <div class="kpi-label">Midpoint Estimate</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-value">{{ result.estimated_kg }} kg</div>
+              <div class="kpi-label">Metric Estimate</div>
+            </div>
+            <div class="kpi-cell" style="grid-column: span 2;">
+              <div class="kpi-value">{{ result.range_low_lbs }} – {{ result.range_high_lbs }} lb</div>
+              <div class="kpi-label">Expected Adult Band ({{ result.size_label }})</div>
+            </div>
+          </div>
+
+          <div class="table-wrap mt-4">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Checkpoint</th>
+                  <th>Expected Weight (lbs)</th>
+                  <th>Expected Weight (kg)</th>
+                  <th>% of Adult Frame</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for cp in result.checkpoints %}
+                  <tr>
+                    <td class="tabular-nums">Week {{ cp.week }}</td>
+                    <td class="tabular-nums">{{ cp.weight_lbs }} lb</td>
+                    <td class="tabular-nums">{{ cp.weight_kg }} kg</td>
+                    <td class="tabular-nums">{{ cp.percent }}%</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

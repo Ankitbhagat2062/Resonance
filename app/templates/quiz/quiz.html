@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Start Breed Matching Quiz — Resonance{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container" style="max-width: 860px;">
+    <p class="kicker">Breed Compatibility Assessment</p>
+    <h1 class="display-hero">Answer all eight lifestyle questions.</h1>
+    <p class="lead mt-2">
+      Select the option that reflects your typical week rather than an idealized weekend. Your responses generate your personalized Top 3 Breed Report.
+    </p>
+
+    <form method="post" action="{{ url_for('quiz.start') }}" class="form-stack mt-6">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      {% for q in questions %}
+        <fieldset class="card" style="border: 1px solid var(--border-hairline); margin: 0;">
+          <legend style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; padding: 0 6px;">
+            0{{ loop.index }}. {{ q.title }}
+          </legend>
+          <p style="font-size: 0.9rem; color: var(--ink-muted); margin: 6px 0 16px 0;">{{ q.subtitle }}</p>
+
+          <div style="display: grid; gap: 10px;">
+            {% for opt in q.options %}
+              <label class="quiz-option">
+                <input
+                  type="radio"
+                  name="{{ q.id }}"
+                  value="{{ opt.value }}"
+                  {% if selected_answers.get(q.id) == opt.value %}checked{% endif %}
+                  required
+                />
+                <span>{{ opt.label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+
+      <div class="justify-between mt-3">
+        <a href="{{ url_for('quiz.home') }}" class="btn btn-secondary">Back to Quiz Overview</a>
+        <button type="submit" class="btn btn-primary">Finish &amp; Get Your Result</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

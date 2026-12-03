@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} — Resonance Journal{% endblock %}
+
+{% block content %}
+<article class="section">
+  <div class="container">
+    <div style="max-width: 78ch;">
+      <p class="kicker">{{ article.category }}</p>
+      <h1 class="display-hero">{{ article.title }}</h1>
+      <p class="lead mt-2">{{ article.subtitle }}</p>
+      <div class="muted-meta mt-3">
+        <span>By {{ article.author }}</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ article.published }}</span>
+        <span aria-hidden="true">·</span>
+        <span>{{ article.read_time }}</span>
+      </div>
+    </div>
+
+    <div class="media-frame ratio-16-9 mt-4" style="max-height: 480px;">
+      <img src="{{ article.image }}" alt="{{ article.image_alt }}" referrerpolicy="no-referrer" />
+    </div>
+
+    <div class="split-editorial mt-6">
+      <div class="reading-prose">
+        <p>{{ article.excerpt }}</p>
+
+        <blockquote class="pull-quote">
+          “{{ article.pull_quote }}”
+        </blockquote>
+
+        {% for sec in article.sections %}
+          <h2 class="display-h3 mt-4 mb-2">{{ sec.heading }}</h2>
+          <p>{{ sec.body }}</p>
+        {% endfor %}
+      </div>
+
+      <aside>
+        <div class="card">
+          <p class="kicker">Pair With a Calculator</p>
+          <h3 class="display-h3 mb-3">Related Tools</h3>
+          <div style="display:grid; gap:12px;">
+            {% for calc in random_calculators %}
+              <a href="{{ url_for('calculators.show', calculatorname=calc.slug) }}" style="padding-bottom:10px; border-bottom:1px solid var(--border-hairline); display:block;">
+                <span style="font-weight:600; color:var(--accent);">{{ calc.name }}</span>
+                <span style="display:block; font-size:0.84rem; color:var(--ink-secondary);">{{ calc.category }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="card mt-4">
+          <p class="kicker">Continue Reading</p>
+          <h3 class="display-h3 mb-3">More Journal Articles</h3>
+          <div style="display:grid; gap:12px;">
+            {% for rel in related_articles %}
+              <a href="{{ url_for('blog.article', article_id=rel.id) }}" style="padding-bottom:10px; border-bottom:1px solid var(--border-hairline); display:block;">
+                <span style="font-weight:600; color:var(--ink-primary);">{{ rel.title }}</span>
+                <span style="display:block; font-size:0.82rem; color:var(--ink-muted);">{{ rel.read_time }}</span>
+              </a>
+            {% endfor %}
+          </div>
+          <a href="{{ url_for('blog.index') }}" class="btn btn-secondary btn-sm mt-3">Back to Journal</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</article>
+{% endblock %}
