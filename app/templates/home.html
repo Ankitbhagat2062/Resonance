@@ -2,53 +2,80 @@
 {% block title %}Resonance — Canine Health Calculators, Breed Match & Journal{% endblock %}
 
 {% block content %}
-<section class="section">
-  <div class="container">
-    <div class="split-hero">
-      <div style="display:flex; flex-direction:column; justify-content:center;">
-        <p class="kicker">Canine Care &amp; Diagnostics</p>
-        <h1 class="display-hero">Measure every stage of your dog's life with clinical clarity.</h1>
-        <p class="lead mt-3">
-          Resonance unites six canine health calculators—biological age, daily nutrition, puppy weight, growth velocity, gestation, and naming—with an eight-dimension breed matching quiz.
+<!-- templates/includes/hero_growth.html -->
+<section class="relative w-full min-h-[calc(100vh-5rem)] bg-[#19C389] text-white overflow-hidden flex flex-col justify-between">
+  <!-- Subtle Center Divider Guide (Desktop) -->
+  <div aria-hidden="true" class="hidden lg:block pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 border-l border-dashed border-white/40"></div>
+
+  <!-- Main Hero Content -->
+  <div class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-10 pt-10 pb-8 sm:py-16 lg:py-20 my-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
+
+      <!-- Left Column: Headline, Subcopy, Buttons & Secondary Link -->
+      <div class="lg:col-span-6 text-left">
+        <h1 class="text-4xl sm:text-5xl xl:text-[62px] font-extrabold tracking-tight leading-[1.06] text-white">
+          Everything You Need to Understand Your Dog's Growth
+        </h1>
+
+        <p class="mt-5 sm:mt-6 text-base sm:text-[17px] leading-relaxed text-white/95 max-w-lg">
+          Accurate calculators, expert advice, and personalized insights to give your furry friend the best care possible.
         </p>
-        <div class="flex-row mt-4">
-          {% if current_user %}
-            <a href="{{ url_for('calculators.home') }}" class="btn btn-primary">Explore Calculators</a>
-            <a href="{{ url_for('quiz.home') }}" class="btn btn-secondary">Take Breed Quiz</a>
-          {% else %}
-            <a href="{{ url_for('auth.signup') }}" class="btn btn-primary">Create Free Account</a>
-            <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">Sign In</a>
-          {% endif %}
+
+        <!-- Primary & Secondary Action Buttons -->
+        <div class="mt-7 sm:mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
+          <a href="{{ url_for('calculators.show', calculatorname='dogage') }}"
+             class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 sm:px-6 sm:py-3.5 rounded-xl bg-white hover:bg-gray-50 active:scale-95 text-sm sm:text-[15px] font-bold text-[#0F172A] shadow-sm transition-all duration-200">
+            <svg class="w-4 h-4 text-[#10B981] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="5" y="3" width="14" height="18" rx="2" />
+              <path stroke-linecap="round" d="M8 7h8M8 11h2m4 0h2M8 15h2m4 0h2" />
+            </svg>
+            <span>Calculate Dog's Age</span>
+          </a>
+
+          <a href="{{ url_for('calculators.show', calculatorname='doggrowth') }}"
+             class="inline-flex items-center justify-center gap-2.5 px-5 py-3.5 sm:px-6 sm:py-3.5 rounded-xl bg-[#070B19] hover:bg-[#111827] active:scale-95 text-sm sm:text-[15px] font-bold text-white shadow-sm transition-all duration-200">
+            <svg class="w-4 h-4 text-[#FACC15] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="m6 15 4-4 3 3 5-6" />
+            </svg>
+            <span>Track Puppy Growth</span>
+          </a>
+        </div>
+
+        <!-- Secondary Quiz Link -->
+        <div class="mt-5">
+          <a href="{{ url_for('quiz.home') }}"
+             class="group inline-flex items-center gap-2 text-sm font-medium text-white/95 hover:text-white transition-colors">
+            <svg class="w-4 h-4 text-white/90 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="m20 20-3.5-3.5" />
+            </svg>
+            <span class="group-hover:underline underline-offset-4">Find Best Dog Breed For You</span>
+          </a>
         </div>
       </div>
 
-      <div class="media-frame ratio-16-9" style="height:100%;">
-        <img style="object-fit: cover; object-position: center;"
-          src="{{ url_for('static', filename='images/hero.jpg') }}"
-          alt="Golden Retriever and Whippet resting calmly on natural linen in sunlit room"
-          referrerpolicy="no-referrer"
+      <!-- Right Column: Puppy Illustration -->
+      <div class="lg:col-span-6 flex items-center justify-center">
+        <img 
+          src="{{ url_for('static', filename='images/puppy.png') }}" 
+          alt="Happy golden puppy playing with a colorful ball" 
+          class="w-full max-w-[320px] sm:max-w-[400px] lg:max-w-[450px] h-auto object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.12)] select-none"
         />
       </div>
-    </div>
 
-    <div class="kpi-strip mt-6">
-      <div class="kpi-cell">
-        <div class="kpi-value">6</div>
-        <div class="kpi-label">Canine Health Calculators</div>
-      </div>
-      <div class="kpi-cell">
-        <div class="kpi-value">8</div>
-        <div class="kpi-label">Breed Match Dimensions</div>
-      </div>
-      <div class="kpi-cell">
-        <div class="kpi-value">63 Days</div>
-        <div class="kpi-label">Gestation Window Mapped</div>
-      </div>
-      <div class="kpi-cell">
-        <div class="kpi-value">Top 3</div>
-        <div class="kpi-label">Emailed Breed Report</div>
-      </div>
     </div>
+  </div>
+
+  <!-- Bottom Scroll Indicator -->
+  <div class="relative z-10 pb-5 sm:pb-6 flex justify-center">
+    <a href="#featured-calculators"
+       aria-label="Scroll to featured calculators"
+       class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m0 0-5-5m5 5 5-5" />
+      </svg>
+    </a>
   </div>
 </section>
 
@@ -177,27 +204,35 @@
   </div>
 </section>
 
-<section class="section section-border">
-  <div class="container">
-    <div class="split-asymmetric" style="align-items: center;">
-      <div class="media-frame ratio-4-3">
-        <img
-          src="{{ url_for('static', filename='images/quiz_breeds.jpg') }}"
-          alt="Australian Shepherd, French Bulldog, and Vizsla sitting calmly on a limestone bench"
-          referrerpolicy="no-referrer"
-        />
-      </div>
-      <div>
-        <p class="kicker">Breed Compatibility Engine</p>
-        <h2 class="display-h2">Find the breed built for your real daily schedule.</h2>
-        <p class="lead mt-3">
-          Answer eight focused questions about your home space, exercise bandwidth, climate, grooming comfort, and household dynamics. Resonance scores compatibility and emails your Top 3 breed dossier.
-        </p>
-        <div class="flex-row mt-4">
-          <a href="{{ url_for('quiz.home') }}" class="btn btn-primary">How the Quiz Works</a>
-        </div>
-      </div>
+<!-- templates/includes/breed_quiz_cta.html -->
+<section class="w-full bg-[#FACC15] py-14 sm:py-20">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
+
+    <!-- White Circular Paw Badge -->
+    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white flex items-center justify-center shadow-xs mb-6 sm:mb-7">
+      <svg class="w-5 h-5 sm:w-6 sm:h-6 text-[#FACC15]" fill="currentColor" viewBox="0 0 25 22" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12.375 9.28125C16.0781 9.28125 21.375 15.0469 21.375 18.7031C21.375 20.3438 20.1094 21.2812 18 21.2812C15.7031 21.2812 14.2031 20.1094 12.375 20.1094C10.5 20.1094 9 21.2812 6.70312 21.2812C4.59375 21.2812 3.375 20.3438 3.375 18.7031C3.375 15.0469 8.625 9.28125 12.375 9.28125ZM5.4375 8.71875C5.95312 10.3594 5.20312 11.9062 3.84375 12.2344C2.48438 12.5625 0.984375 11.5312 0.515625 9.89062C0 8.25 0.75 6.70312 2.10938 6.375C3.46875 6.04688 4.96875 7.07812 5.4375 8.71875ZM9.42188 7.73438C7.96875 8.10938 6.32812 6.79688 5.76562 4.73438C5.25 2.71875 5.95312 0.75 7.40625 0.375C8.85938 0 10.5 1.3125 11.0625 3.375C11.5781 5.39062 10.875 7.35938 9.42188 7.73438ZM22.5938 6.375C23.9531 6.70312 24.7031 8.25 24.1875 9.89062C23.7188 11.5312 22.2188 12.5625 20.8594 12.2344C19.5 11.9062 18.75 10.3594 19.2656 8.71875C19.7344 7.07812 21.2344 6.04688 22.5938 6.375ZM15.2812 7.73438C13.8281 7.35938 13.125 5.39062 13.6406 3.375C14.2031 1.3125 15.8438 0 17.2969 0.375C18.75 0.75 19.4531 2.71875 18.9375 4.73438C18.375 6.79688 16.7344 8.10938 15.2812 7.73438Z" />
+      </svg>
     </div>
+
+    <!-- Main Heading -->
+    <h2 class="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.12] text-[#050A18]">
+      Which Dog Breed is Right For You?
+    </h2>
+
+    <!-- Supporting Copy -->
+    <p class="mt-4 sm:mt-5 text-sm sm:text-base leading-relaxed text-[#1F2937] max-w-md sm:max-w-lg">
+      Take our 2-minute interactive quiz to find your perfect furry match based on your lifestyle, home, and experience.
+    </p>
+
+    <!-- Primary CTA Button -->
+    <div class="mt-7 sm:mt-8">
+      <a href="{{ url_for('quiz.home') }}"
+         class="inline-flex items-center justify-center px-6 py-3.5 sm:px-7 sm:py-3.5 rounded-xl bg-[#050A18] hover:bg-[#111827] active:scale-95 text-sm sm:text-[15px] font-semibold text-white shadow-sm transition-all duration-200">
+        Start The Quiz Now
+      </a>
+    </div>
+
   </div>
 </section>
 {% endblock %}
