@@ -152,7 +152,7 @@
       {% block content %}{% endblock %}
 
       <!-- Shared Discovery & Interlinking Band present on every page -->
-       {% if active_nav != 'home' and active_nav != 'calculators' %}
+       {% if active_nav != 'home' and active_nav != 'calculators' and active_nav != 'about' %}
 <section class="w-full py-14 sm:py-20">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -280,6 +280,7 @@
 {% endif %}
 
           <!-- templates/includes/latest_guides.html -->
+       {% if active_nav != 'home' and active_nav != 'calculators' and active_nav != 'about' %}
 <section class="w-full py-12 sm:py-16 mt-10">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
     
@@ -360,7 +361,7 @@
 
   </div>
 </section>
-
+{% endif %}
       <!-- Shared Page FAQ Section -->
       <section class="section section-border" aria-label="Frequently Asked Questions">
         <div class="container">
