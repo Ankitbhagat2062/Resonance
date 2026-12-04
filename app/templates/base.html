@@ -8,10 +8,26 @@
     <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts (Inter) for clean typography -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&family=Newsreader:opsz,wght@6..72,500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body {
+     body {
       font-family: 'Inter', sans-serif;
+      scroll-behavior: smooth;
+    }
+    .font-editorial {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      #privacy-pdf-content {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
     }
   </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -118,7 +134,6 @@
     </div>
   </div>
 </header>
-
 <script>
   const menuBtn = document.getElementById('menu-btn');
   const mobileMenu = document.getElementById('mobile-menu');
@@ -133,6 +148,7 @@
     iconClose.classList.toggle('hidden', isOpen);
     menuBtn.setAttribute('aria-expanded', String(!isOpen));
   });
+
 </script>
 
     <main id="main-content">
@@ -152,7 +168,7 @@
       {% block content %}{% endblock %}
 
       <!-- Shared Discovery & Interlinking Band present on every page -->
-       {% if active_nav != 'home' and active_nav != 'calculators' and active_nav != 'about' %}
+{% if active_nav != 'home' and active_nav != 'calculators' and active_nav != 'about' and active_nav != 'privacy' %}
 <section class="w-full py-14 sm:py-20">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -280,7 +296,7 @@
 {% endif %}
 
           <!-- templates/includes/latest_guides.html -->
-       {% if active_nav != 'home' and active_nav != 'calculators' and active_nav != 'about' %}
+{% if active_nav != 'home' and active_nav != 'calculators' and active_nav != 'about' and active_nav != 'privacy' %}
 <section class="w-full py-12 sm:py-16 mt-10">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
     
@@ -519,7 +535,73 @@
 
   </div>
 </footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script>
+    // Active TOC highlight while scrolling
+    const tocLinks = document.querySelectorAll('[data-toc-link]');
+    const sections = Array.from(tocLinks)
+      .map(link => document.querySelector(link.getAttribute('href')))
+      .filter(Boolean);
 
+    function setActiveToc(id) {
+      tocLinks.forEach(link => {
+        const isMatch = link.getAttribute('href') === `#${id}`;
+        link.classList.toggle('border-[#EA580C]', isMatch);
+        link.classList.toggle('text-[#EA580C]', isMatch);
+        link.classList.toggle('font-medium', isMatch);
+        link.classList.toggle('border-transparent', !isMatch);
+        link.classList.toggle('text-[#6B7280]', !isMatch);
+      });
+    }
+
+    if ('IntersectionObserver' in window && sections.length) {
+      const observer = new IntersectionObserver(
+        entries => {
+          const visible = entries
+            .filter(entry => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length) {
+            setActiveToc(visible[0].target.id);
+          }
+        },
+        { rootMargin: '-18% 0px -65% 0px', threshold: 0 }
+      );
+      sections.forEach(sec => observer.observe(sec));
+    }
+
+    // Direct PDF download handler
+    async function downloadPrivacyPDF() {
+      const btn = document.getElementById('download-pdf-btn');
+      const originalText = btn.textContent.trim();
+      const target = document.getElementById('privacy-pdf-content');
+
+      if (typeof html2pdf === 'function') {
+        try {
+          btn.textContent = 'Generating PDF...';
+          btn.disabled = true;
+
+          const opt = {
+            margin: [0.5, 0.5, 0.5, 0.5],
+            filename: 'Resonance-Privacy-Policy.pdf',
+            image: { type: 'jpeg', quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true, logging: false },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' },
+            pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+          };
+
+          await html2pdf().set(opt).from(target).save();
+          return;
+        } catch (err) {
+          console.warn('html2pdf fallback to print dialog:', err);
+        } finally {
+          btn.textContent = originalText;
+          btn.disabled = false;
+        }
+      }
+
+      window.print();
+    }
+  </script>
     <script src="{{ url_for('static', filename='js/resonance.js') }}"></script>
   </body>
 </html>
