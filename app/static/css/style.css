@@ -1,0 +1,19 @@
+  body {
+      font-family: 'Inter', sans-serif;
+      scroll-behavior: smooth;
+    }
+    .font-editorial {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      #privacy-pdf-content {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+    }
