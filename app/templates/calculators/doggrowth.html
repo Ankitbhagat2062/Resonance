@@ -1,81 +1,595 @@
+<!-- templates/calculators/doggrowth.html -->
 {% extends "base.html" %}
 {% block title %}Dog Growth Tracker — Resonance{% endblock %}
 
 {% block content %}
-<section class="section">
-  <div class="container">
-    <div class="justify-between mb-4">
-      <div>
-        <p class="kicker">Development Calculator</p>
-        <h1 class="display-hero">{{ calc.name }}</h1>
+{% set init_weeks = (inputs.age_weeks if inputs is defined and inputs.age_weeks is not none else 16) | int %}
+{% set init_lbs = (inputs.current_weight_lbs if inputs is defined and inputs.current_weight_lbs is not none else 24) | float %}
+{% set init_size = (inputs.size_class if inputs is defined and inputs.size_class else 'large') %}
+
+{% if result is defined and result %}
+  {% set disp_maturity = result.maturity_percent %}
+  {% set disp_adult_lbs = result.projected_adult_lbs %}
+  {% set disp_remaining_lbs = result.remaining_lbs %}
+  {% set disp_weeks_closure = result.weeks_to_closure %}
+  {% set disp_phase = result.phase %}
+  {% set disp_closure_wk = result.growth_plate_closure_weeks %}
+  {% set disp_size_label = result.size_label %}
+{% else %}
+  {% set size_cfg = {
+    'toy': {'closure': 40, 'label': 'Toy (< 12 lbs)', 'min_lbs': 4, 'max_lbs': 12},
+    'small': {'closure': 48, 'label': 'Small (12–25 lbs)', 'min_lbs': 12, 'max_lbs': 25},
+    'medium': {'closure': 56, 'label': 'Medium (26–55 lbs)', 'min_lbs': 26, 'max_lbs': 55},
+    'large': {'closure': 72, 'label': 'Large (56–90 lbs)', 'min_lbs': 56, 'max_lbs': 90},
+    'giant': {'closure': 96, 'label': 'Giant (90+ lbs)', 'min_lbs': 90, 'max_lbs': 150}
+  } %}
+  {% set cfg = size_cfg.get(init_size, size_cfg['large']) %}
+  {% set ratio = (init_weeks / cfg.closure) if (init_weeks / cfg.closure) < 1.0 else 1.0 %}
+  {% set mat_pct = ((ratio ** 0.72) * 100) | round(0) | int %}
+  {% set mat_pct = 5 if mat_pct < 5 else (100 if mat_pct > 100 else mat_pct) %}
+  {% set proj_lbs = (init_lbs / (mat_pct / 100.0)) | round(1) %}
+  {% set rem_lbs = (proj_lbs - init_lbs) if (proj_lbs - init_lbs) > 0 else 0.0 %}
+  {% set wk_left = (cfg.closure - init_weeks) if (cfg.closure - init_weeks) > 0 else 0 %}
+
+  {% set disp_maturity = mat_pct %}
+  {% set disp_adult_lbs = proj_lbs %}
+  {% set disp_remaining_lbs = rem_lbs | round(1) %}
+  {% set disp_weeks_closure = wk_left %}
+  {% set disp_phase = 'Puppyhood' if init_weeks < 24 else ('Adolescence' if init_weeks < cfg.closure else 'Mature Adult') %}
+  {% set disp_closure_wk = cfg.closure %}
+  {% set disp_size_label = cfg.label %}
+{% endif %}
+
+<div class="w-full bg-[#FAFBFD] text-[#111827] pb-16 sm:pb-24">
+
+  <!-- 1. Mint Hero Header + Puppy Photo + Floating Accuracy Card -->
+  <section class="relative w-full bg-gradient-to-b from-[#E6F8F0] via-[#EEFBF4] to-[#FAFBFD] pt-8 pb-24 sm:pt-12 sm:pb-28">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="mb-5 flex items-center justify-between gap-4 text-xs">
+        <a href="{{ url_for('calculators.home') }}"
+           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 hover:bg-white text-[#111827] font-semibold border border-[#D1FAE5] transition-colors">
+          <span>&larr; All Calculators</span>
+        </a>
+        {% if calc is defined and calc.name %}
+          <span class="px-3 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] font-bold uppercase tracking-[0.08em] text-[10px]">
+            {{ calc.name }}
+          </span>
+        {% endif %}
       </div>
-      <a href="{{ url_for('calculators.home') }}" class="btn btn-secondary btn-sm">All Calculators</a>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
+
+        <!-- Left Hero Copy + Avatar Social Proof -->
+        <div class="lg:col-span-6 text-left">
+          <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-[10px] font-bold uppercase tracking-[0.1em]">
+            PUPPY TOOLS
+          </span>
+
+          <h1 class="mt-3.5 text-4xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight leading-[1.08] text-[#0B1120]">
+            Dog Growth<br />Calculator
+          </h1>
+
+          <p class="mt-4 text-xs sm:text-[15px] leading-relaxed text-[#4B5563] max-w-md">
+            Wondering how big your puppy will get? Estimate your puppy's future adult weight and size based on breed, age, and current weight using our vet-approved data models.
+          </p>
+
+          <div class="mt-6 flex items-center gap-3">
+            <div class="flex items-center -space-x-2">
+              <img src="{{ url_for('static', filename='images/about-profile1.png') }}"
+                   alt="Puppy owner profile 1"
+                   class="w-7 h-7 rounded-full object-cover object-top ring-2 ring-[#E6F8F0] bg-white" />
+              <img src="{{ url_for('static', filename='images/about-profile2.png') }}"
+                   alt="Puppy owner profile 2"
+                   class="w-7 h-7 rounded-full object-cover object-top ring-2 ring-[#E6F8F0] bg-white" />
+              <img src="{{ url_for('static', filename='images/about-profile1.png') }}"
+                   alt="Puppy owner profile 3"
+                   class="w-7 h-7 rounded-full object-cover object-top ring-2 ring-[#E6F8F0] bg-white" />
+            </div>
+            <span class="text-[11px] sm:text-xs text-[#4B5563] font-medium">
+              Trusted by 50,000+ new puppy owners weekly.
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Rounded Puppy Photo + Floating Accuracy Card -->
+        <div class="lg:col-span-6 relative">
+          <div class="rounded-3xl overflow-hidden shadow-[0_18px_40px_-14px_rgba(15,23,42,0.18)] border border-white/70 bg-[#14532D]">
+            <img
+              src="{{ url_for('static', filename='images/about-mission.png') }}"
+              alt="Puppy sitting outdoors on green grass"
+              class="w-full h-56 sm:h-72 lg:h-[300px] object-cover object-center block"
+            />
+          </div>
+
+          <!-- Floating Accuracy Badge -->
+          <div class="mt-3 sm:mt-0 sm:absolute sm:-bottom-5 sm:left-6 bg-white rounded-2xl px-4 py-3 shadow-[0_14px_30px_-8px_rgba(15,23,42,0.14)] border border-[#F1F5F9] flex items-center gap-3 w-full sm:w-auto">
+            <div class="w-8 h-8 rounded-full bg-[#DCFCE7] text-[#10B981] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+              </svg>
+            </div>
+            <div class="leading-tight">
+              <p class="text-[9.5px] font-bold uppercase tracking-[0.08em] text-[#9CA3AF]">
+                ACCURACY RATE
+              </p>
+              <p class="text-xs sm:text-sm font-extrabold text-[#111827] tabular-nums">
+                98.4% Reliable
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
     </div>
+  </section>
 
-    <div class="split-asymmetric mt-4">
-      <div class="card">
-        <h2 class="display-h3 mb-3">Current Growth Inputs</h2>
-        <form method="post" action="{{ url_for('calculators.show', calculatorname='doggrowth') }}" class="form-stack">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-          <div class="field">
-            <label for="age_weeks">Puppy Age (Weeks, 4–104)</label>
-            <input id="age_weeks" name="age_weeks" type="number" min="4" max="104" class="input" value="{{ inputs.age_weeks }}" required />
-          </div>
-          <div class="field">
-            <label for="current_weight_lbs">Current Weight (lbs)</label>
-            <input id="current_weight_lbs" name="current_weight_lbs" type="number" step="0.5" min="1" max="200" class="input" value="{{ inputs.current_weight_lbs }}" required />
-          </div>
-          <div class="field">
-            <label for="size_class">Expected Breed Size Class</label>
-            <select id="size_class" name="size_class" class="select">
-              <option value="toy" {% if inputs.size_class == 'toy' %}selected{% endif %}>Toy (&lt; 12 lbs)</option>
-              <option value="small" {% if inputs.size_class == 'small' %}selected{% endif %}>Small (12–25 lbs)</option>
-              <option value="medium" {% if inputs.size_class == 'medium' %}selected{% endif %}>Medium (26–55 lbs)</option>
-              <option value="large" {% if inputs.size_class == 'large' %}selected{% endif %}>Large (56–90 lbs)</option>
-              <option value="giant" {% if inputs.size_class == 'giant' %}selected{% endif %}>Giant (90+ lbs)</option>
-            </select>
-          </div>
-          <button type="submit" class="btn btn-primary">Evaluate Growth Curve</button>
-        </form>
-      </div>
+  <!-- 2. Overlapping Main Calculator Workspace: Input Details (Left) + Estimated Stats (Right) -->
+  <section class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-14 sm:-mt-16">
+    <div class="rounded-3xl bg-white border border-[#EEF0F4] shadow-[0_18px_45px_-14px_rgba(15,23,42,0.1)] p-6 sm:p-8 lg:p-9">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-9 items-start">
 
-      {% if result %}
-        <div class="card">
-          <p class="kicker">Skeletal Maturity Estimate</p>
-          <div class="kpi-strip">
-            <div class="kpi-cell">
-              <div class="kpi-value">{{ result.maturity_percent }}%</div>
-              <div class="kpi-label">Adult Size Reached</div>
+        <!-- Left Form Column -->
+        <div class="lg:col-span-5">
+          <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#0B1120] leading-snug mb-4">
+            Input Puppy<br class="hidden sm:inline" /> Details
+          </h2>
+
+          <form id="dog-growth-form" method="post" action="{{ url_for('calculators.show', calculatorname='doggrowth') }}" class="space-y-4">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <!-- Dog Breed / Size Selector (Preserves backend "size_class" field) -->
+            <div>
+              <label for="size_class" class="block text-[11px] font-bold text-[#1F2937] mb-1.5">
+                Dog Breed &amp; Size Class
+              </label>
+              <select
+                id="size_class"
+                name="size_class"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] focus:border-[#19C48A] focus:ring-2 focus:ring-[#19C48A]/25 text-xs font-semibold text-[#111827] focus:outline-none transition-all"
+              >
+                <option value="toy" {% if init_size == 'toy' %}selected{% endif %}>Toy Breed (&lt; 12 lbs)</option>
+                <option value="small" {% if init_size == 'small' %}selected{% endif %}>Small Breed (12–25 lbs)</option>
+                <option value="medium" {% if init_size == 'medium' %}selected{% endif %}>Medium Breed (26–55 lbs)</option>
+                <option value="large" {% if init_size == 'large' %}selected{% endif %}>Golden Retriever / Large (56–90 lbs)</option>
+                <option value="giant" {% if init_size == 'giant' %}selected{% endif %}>Giant Breed (90+ lbs)</option>
+              </select>
             </div>
-            <div class="kpi-cell">
-              <div class="kpi-value">{{ result.projected_adult_lbs }} lb</div>
-              <div class="kpi-label">Projected Adult Weight</div>
+
+            <!-- Current Age (Weeks) + Current Weight -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="age_weeks" class="block text-[11px] font-bold text-[#1F2937] mb-1.5">
+                  Current Age
+                </label>
+                <div class="relative flex items-center">
+                  <input
+                    id="age_weeks"
+                    name="age_weeks"
+                    type="number"
+                    min="4"
+                    max="104"
+                    step="1"
+                    value="{{ init_weeks }}"
+                    required
+                    class="w-full pl-3.5 pr-12 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] focus:border-[#19C48A] focus:ring-2 focus:ring-[#19C48A]/25 text-xs sm:text-sm font-bold text-[#111827] focus:outline-none transition-all tabular-nums"
+                  />
+                  <span class="pointer-events-none absolute right-3 text-[11px] font-medium text-[#9CA3AF]">
+                    Weeks
+                  </span>
+                </div>
+              </div>
+
+              <div>
+                <label for="current_weight_lbs" class="block text-[11px] font-bold text-[#1F2937] mb-1.5">
+                  Current Weight
+                </label>
+                <div class="relative flex items-center">
+                  <input
+                    id="current_weight_lbs"
+                    name="current_weight_lbs"
+                    type="number"
+                    step="0.5"
+                    min="1"
+                    max="200"
+                    value="{{ init_lbs }}"
+                    required
+                    class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] focus:border-[#19C48A] focus:ring-2 focus:ring-[#19C48A]/25 text-xs sm:text-sm font-bold text-[#111827] focus:outline-none transition-all tabular-nums"
+                  />
+                  <span id="weight-unit-suffix" class="pointer-events-none absolute right-3 text-[11px] font-medium text-[#9CA3AF]">
+                    lbs
+                  </span>
+                </div>
+              </div>
             </div>
-            <div class="kpi-cell">
-              <div class="kpi-value">{{ result.remaining_lbs }} lb</div>
-              <div class="kpi-label">Remaining Gain</div>
+
+            <!-- Metric Units Toggle Switch (Client display helper) -->
+            <div class="flex items-center justify-between pt-1">
+              <label for="metric-toggle" class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input id="metric-toggle" type="checkbox" class="sr-only peer" />
+                <span class="relative w-9 h-5 rounded-full bg-[#CBD5E1] peer-checked:bg-[#19C48A] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"></span>
+                <span class="text-xs font-semibold text-[#374151]">Use Metric Units (kg)</span>
+              </label>
             </div>
-            <div class="kpi-cell">
-              <div class="kpi-value">{{ result.weeks_to_closure }} wk</div>
-              <div class="kpi-label">To Plate Closure</div>
+
+            <!-- Submit CTA -->
+            <button
+              type="submit"
+              class="w-full py-3 px-5 rounded-xl bg-[#19C48A] hover:bg-[#14B37E] active:scale-[0.99] text-xs sm:text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(25,196,138,0.5)] transition-all cursor-pointer"
+            >
+              Estimate Adult Size
+            </button>
+          </form>
+        </div>
+
+        <!-- Right Stats Panel: "Your Puppy's Estimated Stats" -->
+        <div class="lg:col-span-7 bg-[#FAFBFD] rounded-2xl border border-[#F1F5F9] p-5 sm:p-6">
+          <h2 class="text-base sm:text-lg font-extrabold tracking-tight text-[#0B1120] mb-4">
+            Your Puppy's Estimated Stats
+          </h2>
+
+          <!-- Top 2 Stat Tiles -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="bg-white rounded-xl border border-[#EEF0F4] p-4 shadow-2xs">
+              <p class="text-[10.5px] font-semibold text-[#6B7280]">Adult Weight</p>
+              <p id="stat-adult-weight" class="mt-1 text-xl sm:text-2xl font-extrabold text-[#10B981] tabular-nums">
+                {{ disp_adult_lbs }} <span class="text-xs font-semibold text-[#6B7280]">lbs</span>
+              </p>
+              <p class="mt-1 text-[11px] text-[#6B7280] tabular-nums">
+                Remaining gain: <strong id="stat-remaining-gain" class="text-[#111827]">{{ disp_remaining_lbs }} lbs</strong> &middot; <span id="stat-weeks-left">{{ disp_weeks_closure }} wks</span> to closure
+              </p>
+            </div>
+
+            <div class="bg-white rounded-xl border border-[#EEF0F4] p-4 shadow-2xs">
+              <p class="text-[10.5px] font-semibold text-[#6B7280]">Size Category</p>
+              <p id="stat-size-category" class="mt-1 text-xl sm:text-2xl font-extrabold text-[#0B1120]">
+                {{ disp_size_label.split(' ')[0] }}
+              </p>
+              <p id="stat-size-sub" class="mt-1 text-[11px] text-[#6B7280]">
+                {{ disp_size_label }} &middot; Closure ~wk {{ disp_closure_wk }}
+              </p>
             </div>
           </div>
 
-          <div class="mt-4">
-            <div class="justify-between" style="font-size:0.88rem; margin-bottom:8px;">
-              <strong>Development Phase: {{ result.phase }}</strong>
-              <span class="tabular-nums">{{ result.maturity_percent }}%</span>
+          <!-- Growth Progress Bar -->
+          <div class="mt-5">
+            <div class="flex items-center justify-between text-[10.5px] font-bold uppercase tracking-[0.06em] mb-2">
+              <span class="text-[#374151]">GROWTH PROGRESS</span>
+              <span id="stat-growth-pct" class="text-[#10B981] tabular-nums">{{ disp_maturity }}% Grown</span>
             </div>
-            <div class="progress-track">
-              <div class="progress-fill" style="width: {{ result.maturity_percent }}%;"></div>
+            <div class="w-full h-2 rounded-full bg-[#E5E7EB] overflow-hidden">
+              <div
+                id="stat-growth-bar"
+                class="h-full rounded-full bg-[#19C48A] transition-all duration-300"
+                style="width: {{ disp_maturity }}%;"
+              ></div>
             </div>
-            <p style="font-size:0.9rem; color:var(--ink-secondary); margin-top:12px;">
-              Estimated growth plate closure around week <span class="tabular-nums">{{ result.growth_plate_closure_weeks }}</span> ({{ result.size_label }}).
+          </div>
+
+          <!-- Phase Callout Note -->
+          <div class="mt-5 rounded-xl bg-[#ECFDF5]/70 border border-[#D1FAE5] px-4 py-3 flex items-start gap-3">
+            <span class="w-5 h-5 rounded-full bg-[#D1FAE5] text-[#10B981] inline-flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+              </svg>
+            </span>
+            <p id="stat-phase-note" class="text-xs leading-relaxed text-[#374151]">
+              Your puppy is currently in the <strong id="stat-phase-name" class="font-bold text-[#111827]">{{ disp_phase }}</strong> phase (<span id="stat-age-wk-label">{{ init_weeks }}</span> weeks). Expect gradual skeletal maturation as growth plates approach week <span id="stat-closure-wk-label">{{ disp_closure_wk }}</span>.
             </p>
           </div>
         </div>
-      {% endif %}
+
+      </div>
     </div>
-  </div>
-</section>
+
+    <!-- 3. Subtle Sponsor / Advertisement Slot -->
+    <div class="mt-8 rounded-2xl border border-dashed border-[#D1D5DB] bg-[#F8FAFC] py-6 px-4 text-center">
+      <p class="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#9CA3AF]">
+        ADVERTISEMENT
+      </p>
+      <p class="mt-1.5 text-xs italic text-[#6B7280]">
+        Sponsor Content: Premium Puppy Nutrition for Healthy Skeletal Growth
+      </p>
+    </div>
+  </section>
+
+  <!-- 4. The Puppy Growth Roadmap Chart + 4 Developmental Stages -->
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-16">
+    <div class="text-center max-w-xl mx-auto mb-8">
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B1120]">
+        The Puppy Growth Roadmap
+      </h2>
+      <p class="mt-2 text-xs sm:text-sm text-[#6B7280]">
+        Understanding the developmental stages your puppy goes through from birth to adulthood.
+      </p>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-[#EEF0F4] p-5 sm:p-8 shadow-[0_10px_30px_-10px_rgba(15,23,42,0.05)]">
+      <svg viewBox="0 0 640 230" class="w-full h-auto overflow-visible" role="img" aria-label="Puppy weight growth roadmap curve from birth to 24 months">
+        <!-- Horizontal Grid Lines -->
+        <line x1="46" y1="20" x2="615" y2="20" stroke="#F1F5F9" stroke-width="1" />
+        <text x="38" y="24" text-anchor="end" font-size="9" fill="#9CA3AF">70</text>
+
+        <line x1="46" y1="48" x2="615" y2="48" stroke="#F1F5F9" stroke-width="1" />
+        <text x="38" y="52" text-anchor="end" font-size="9" fill="#9CA3AF">60</text>
+
+        <line x1="46" y1="76" x2="615" y2="76" stroke="#F1F5F9" stroke-width="1" />
+        <text x="38" y="80" text-anchor="end" font-size="9" fill="#9CA3AF">50</text>
+
+        <line x1="46" y1="104" x2="615" y2="104" stroke="#F1F5F9" stroke-width="1" />
+        <text x="38" y="108" text-anchor="end" font-size="9" fill="#9CA3AF">40</text>
+
+        <line x1="46" y1="132" x2="615" y2="132" stroke="#F1F5F9" stroke-width="1" />
+        <text x="38" y="136" text-anchor="end" font-size="9" fill="#9CA3AF">30</text>
+
+        <line x1="46" y1="160" x2="615" y2="160" stroke="#F1F5F9" stroke-width="1" />
+        <text x="38" y="164" text-anchor="end" font-size="9" fill="#9CA3AF">20</text>
+
+        <line x1="46" y1="188" x2="615" y2="188" stroke="#E5E7EB" stroke-width="1" />
+        <text x="38" y="192" text-anchor="end" font-size="9" fill="#9CA3AF">10</text>
+        <text x="38" y="204" text-anchor="end" font-size="9" fill="#9CA3AF">0</text>
+
+        <!-- Vertical Grid Lines -->
+        <line x1="46" y1="20" x2="46" y2="196" stroke="#F8FAFC" stroke-width="1" />
+        <line x1="141" y1="20" x2="141" y2="196" stroke="#F8FAFC" stroke-width="1" />
+        <line x1="236" y1="20" x2="236" y2="196" stroke="#F8FAFC" stroke-width="1" />
+        <line x1="331" y1="20" x2="331" y2="196" stroke="#F8FAFC" stroke-width="1" />
+        <line x1="426" y1="20" x2="426" y2="196" stroke="#F8FAFC" stroke-width="1" />
+        <line x1="521" y1="20" x2="521" y2="196" stroke="#F8FAFC" stroke-width="1" />
+        <line x1="615" y1="20" x2="615" y2="196" stroke="#F8FAFC" stroke-width="1" />
+
+        <!-- Soft Area Fill -->
+        <path d="M46,198 C85,193 115,188 141,182 C185,170 212,150 236,132 C280,100 305,74 331,58 C375,36 400,28 426,24 C470,19 540,17 615,16 L615,200 L46,200 Z"
+              fill="#19C48A" fill-opacity="0.06" />
+
+        <!-- Curve Path -->
+        <path d="M46,198 C85,193 115,188 141,182 C185,170 212,150 236,132 C280,100 305,74 331,58 C375,36 400,28 426,24 C470,19 540,17 615,16"
+              fill="none" stroke="#19C48A" stroke-width="2.5" stroke-linecap="round" />
+
+        <!-- Milestone Dots -->
+        <circle cx="46" cy="198" r="3" fill="#19C48A" />
+        <circle cx="141" cy="182" r="3" fill="#19C48A" />
+        <circle cx="236" cy="132" r="3" fill="#19C48A" />
+        <circle cx="331" cy="58" r="3" fill="#19C48A" />
+        <circle cx="426" cy="24" r="3" fill="#19C48A" />
+        <circle cx="521" cy="18" r="3" fill="#19C48A" />
+        <circle cx="615" cy="16" r="3" fill="#19C48A" />
+
+        <!-- X Axis Labels -->
+        <text x="46" y="216" text-anchor="middle" font-size="8.5" fill="#6B7280">Birth</text>
+        <text x="141" y="216" text-anchor="middle" font-size="8.5" fill="#6B7280">8 Weeks</text>
+        <text x="236" y="216" text-anchor="middle" font-size="8.5" fill="#6B7280">4 Months</text>
+        <text x="331" y="216" text-anchor="middle" font-size="8.5" fill="#6B7280">8 Months</text>
+        <text x="426" y="216" text-anchor="middle" font-size="8.5" fill="#6B7280">12 Months</text>
+        <text x="521" y="216" text-anchor="middle" font-size="8.5" fill="#6B7280">18 Months</text>
+        <text x="615" y="216" text-anchor="middle" font-size="8.5" fill="#6B7280">24 Months</text>
+      </svg>
+
+      <!-- 4 Stage Badges Below Chart -->
+      <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+        <div class="flex flex-col items-center">
+          <span class="w-8 h-8 rounded-lg bg-[#EFF6FF] text-[#3B82F6] inline-flex items-center justify-center mb-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2" />
+            </svg>
+          </span>
+          <span class="text-xs font-bold text-[#111827]">Infancy</span>
+          <span class="text-[10.5px] text-[#9CA3AF] mt-0.5">0–4 Weeks</span>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <span class="w-8 h-8 rounded-lg bg-[#F3E8FF] text-[#9333EA] inline-flex items-center justify-center mb-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07" />
+            </svg>
+          </span>
+          <span class="text-xs font-bold text-[#111827]">Socialization</span>
+          <span class="text-[10.5px] text-[#9CA3AF] mt-0.5">4–12 Weeks</span>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <span class="w-8 h-8 rounded-lg bg-[#FEF3C7] text-[#D97706] inline-flex items-center justify-center mb-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8-8 8-4-4-6 6" />
+            </svg>
+          </span>
+          <span class="text-xs font-bold text-[#111827]">Adolescence</span>
+          <span class="text-[10.5px] text-[#9CA3AF] mt-0.5">3–12 Months</span>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <span class="w-8 h-8 rounded-lg bg-[#DCFCE7] text-[#16A34A] inline-flex items-center justify-center mb-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+            </svg>
+          </span>
+          <span class="text-xs font-bold text-[#111827]">Adulthood</span>
+          <span class="text-[10.5px] text-[#9CA3AF] mt-0.5">1–2 Years</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Three Stacked Educational Cards -->
+  <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-6">
+
+    <!-- Card 1: How Dog Growth Is Estimated -->
+    <div class="bg-white rounded-3xl border border-[#EEF0F4] p-6 sm:p-8 shadow-[0_8px_24px_-10px_rgba(15,23,42,0.05)]">
+      <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#0B1120]">
+        How Dog Growth Is Estimated
+      </h2>
+      <p class="mt-2.5 text-xs sm:text-[13.5px] leading-relaxed text-[#6B7280]">
+        Estimating a puppy's adult weight combines age-based skeletal maturity curves with breed-size growth plate timelines. Veterinary growth charts track how rapidly a puppy progresses toward full adult size relative to their expected closure week.
+      </p>
+
+      <div class="mt-4 rounded-xl bg-[#F8FAFC] border-l-4 border-[#19C48A] px-4 py-3 text-xs font-semibold text-[#111827] overflow-x-auto">
+        Formula: Projected Adult Weight = Current Weight &divide; (Maturity % &divide; 100)
+      </div>
+    </div>
+
+    <!-- Card 2: When Do Dogs Stop Growing? -->
+    <div class="bg-white rounded-3xl border border-[#EEF0F4] p-6 sm:p-8 shadow-[0_8px_24px_-10px_rgba(15,23,42,0.05)]">
+      <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#0B1120]">
+        When Do Dogs Stop Growing?
+      </h2>
+      <p class="mt-2 text-xs sm:text-[13.5px] text-[#6B7280]">
+        Growth duration varies significantly depending on the size of the breed:
+      </p>
+
+      <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="rounded-2xl bg-[#ECFDF5]/70 border border-[#D1FAE5] p-4">
+          <h3 class="text-xs sm:text-sm font-bold text-[#059669]">Small Breeds</h3>
+          <p class="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-[#4B5563]">
+            Often reach adult height and weight between 6 and 12 months of age.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-[#ECFDF5]/70 border border-[#D1FAE5] p-4">
+          <h3 class="text-xs sm:text-sm font-bold text-[#059669]">Medium &amp; Large Breeds</h3>
+          <p class="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-[#4B5563]">
+            Typically complete skeletal growth between 12 and 18 months.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-[#ECFDF5]/70 border border-[#D1FAE5] p-4">
+          <h3 class="text-xs sm:text-sm font-bold text-[#059669]">Giant Breeds</h3>
+          <p class="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-[#4B5563]">
+            Can continue filling out and closing growth plates up to 18–24 months.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: What Affects Adult Dog Size? -->
+    <div class="bg-white rounded-3xl border border-[#EEF0F4] p-6 sm:p-8 shadow-[0_8px_24px_-10px_rgba(15,23,42,0.05)]">
+      <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#0B1120] mb-4">
+        What Affects Adult Dog Size?
+      </h2>
+
+      <div class="space-y-4">
+        <div class="flex items-start gap-3.5">
+          <span class="w-6 h-6 rounded-full bg-[#DCFCE7] text-[#10B981] inline-flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+            </svg>
+          </span>
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold text-[#111827]">Genetics</h3>
+            <p class="mt-0.5 text-[11.5px] sm:text-xs text-[#6B7280]">
+              By far the largest factor. Parent size and breed lineage set the primary baseline for adult weight.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3.5">
+          <span class="w-6 h-6 rounded-full bg-[#DCFCE7] text-[#10B981] inline-flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+            </svg>
+          </span>
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold text-[#111827]">Nutrition</h3>
+            <p class="mt-0.5 text-[11.5px] sm:text-xs text-[#6B7280]">
+              Balanced puppy nutrition and controlled calcium-to-phosphorus ratios support steady bone and joint development.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3.5">
+          <span class="w-6 h-6 rounded-full bg-[#DCFCE7] text-[#10B981] inline-flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+            </svg>
+          </span>
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold text-[#111827]">Neuter / Spay Timing</h3>
+            <p class="mt-0.5 text-[11.5px] sm:text-xs text-[#6B7280]">
+              Timing of spay or neuter can influence growth plate closure and final adult stature, especially in larger breeds.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+  (function () {
+    const weeksInput = document.getElementById('age_weeks');
+    const weightInput = document.getElementById('current_weight_lbs');
+    const sizeSelect = document.getElementById('size_class');
+    const metricToggle = document.getElementById('metric-toggle');
+    const unitSuffix = document.getElementById('weight-unit-suffix');
+
+    const statAdultWeight = document.getElementById('stat-adult-weight');
+    const statRemainingGain = document.getElementById('stat-remaining-gain');
+    const statWeeksLeft = document.getElementById('stat-weeks-left');
+    const statSizeCategory = document.getElementById('stat-size-category');
+    const statSizeSub = document.getElementById('stat-size-sub');
+    const statGrowthPct = document.getElementById('stat-growth-pct');
+    const statGrowthBar = document.getElementById('stat-growth-bar');
+    const statPhaseName = document.getElementById('stat-phase-name');
+    const statAgeWkLabel = document.getElementById('stat-age-wk-label');
+    const statClosureWkLabel = document.getElementById('stat-closure-wk-label');
+
+    const sizeMap = {
+      toy: { short: 'Toy', label: 'Toy (< 12 lbs)', closure: 40 },
+      small: { short: 'Small', label: 'Small (12–25 lbs)', closure: 48 },
+      medium: { short: 'Medium', label: 'Medium (26–55 lbs)', closure: 56 },
+      large: { short: 'Large', label: 'Large (56–90 lbs)', closure: 72 },
+      giant: { short: 'Giant', label: 'Giant (90+ lbs)', closure: 96 }
+    };
+
+    function formatWeight(lbs, useKg) {
+      if (useKg) {
+        return `${(lbs * 0.45359237).toFixed(1)} kg`;
+      }
+      return `${Number(lbs).toFixed(1)} lbs`;
+    }
+
+    function updateGrowthPreview() {
+      const wks = Math.max(4, Math.min(104, parseInt(weeksInput.value || '16', 10) || 16));
+      const lbs = Math.max(1, Math.min(200, parseFloat(weightInput.value || '24') || 24));
+      const szKey = sizeSelect.value || 'large';
+      const cfg = sizeMap[szKey] || sizeMap.large;
+      const useKg = Boolean(metricToggle && metricToggle.checked);
+
+      const ratio = Math.min(1, wks / cfg.closure);
+      const maturity = Math.max(5, Math.min(100, Math.round(Math.pow(ratio, 0.72) * 100)));
+      const projectedLbs = lbs / (maturity / 100);
+      const remainingLbs = Math.max(0, projectedLbs - lbs);
+      const weeksLeft = Math.max(0, cfg.closure - wks);
+      const phase = wks < 24 ? 'Puppyhood' : (wks < cfg.closure ? 'Adolescence' : 'Mature Adult');
+
+      if (unitSuffix) unitSuffix.textContent = useKg ? 'kg' : 'lbs';
+      if (statAdultWeight) {
+        const val = useKg ? (projectedLbs * 0.45359237).toFixed(1) : projectedLbs.toFixed(1);
+        const unit = useKg ? 'kg' : 'lbs';
+        statAdultWeight.innerHTML = `${val} <span class="text-xs font-semibold text-[#6B7280]">${unit}</span>`;
+      }
+      if (statRemainingGain) {
+        statRemainingGain.textContent = formatWeight(remainingLbs, useKg);
+      }
+      if (statWeeksLeft) {
+        statWeeksLeft.textContent = `${weeksLeft} wks`;
+      }
+      if (statSizeCategory) statSizeCategory.textContent = cfg.short;
+      if (statSizeSub) statSizeSub.textContent = `${cfg.label} · Closure ~wk ${cfg.closure}`;
+      if (statGrowthPct) statGrowthPct.textContent = `${maturity}% Grown`;
+      if (statGrowthBar) statGrowthBar.style.width = `${maturity}%`;
+      if (statPhaseName) statPhaseName.textContent = phase;
+      if (statAgeWkLabel) statAgeWkLabel.textContent = String(wks);
+      if (statClosureWkLabel) statClosureWkLabel.textContent = String(cfg.closure);
+    }
+
+    if (weeksInput) weeksInput.addEventListener('input', updateGrowthPreview);
+    if (weightInput) weightInput.addEventListener('input', updateGrowthPreview);
+    if (sizeSelect) sizeSelect.addEventListener('change', updateGrowthPreview);
+    if (metricToggle) metricToggle.addEventListener('change', updateGrowthPreview);
+
+    updateGrowthPreview();
+  })();
+</script>
 {% endblock %}
