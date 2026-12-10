@@ -348,25 +348,35 @@
 {% endif %}
       
 <!-- Shared Page FAQ Section -->
-      <section class="section section-border" aria-label="Frequently Asked Questions">
-        <div class="container">
-          <div class="flex flex-col gap-6 sm:gap-8 lg:gap-10 mx-auto max-w-3xl">
-            <div>
-              <p class="kicker">Questions &amp; Methodology</p>
-              <h2 class="display-h2">Frequently Asked Questions</h2>
-              <p class="lead mt-2">Clear answers covering veterinary equations, data privacy, and how Resonance recommends breeds.</p>
-            </div>
-            <div class="faq-list">
-              {% for faq in page_faqs %}
-                <details class="faq-item" {% if loop.first %}open{% endif %}>
-                  <summary>{{ faq.q }}</summary>
-                  <div class="faq-answer">{{ faq.a }}</div>
-                </details>
-              {% endfor %}
-            </div>
+     <section class="w-full bg-[#FAFBFD] py-14 sm:py-16 lg:py-20" aria-label="Frequently Asked Questions">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-center text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B1120] mb-8 sm:mb-10">
+      Frequently Asked Questions
+    </h2>
+
+    <div class="space-y-3.5">
+      {% for faq in page_faqs %}
+        <details
+          class="group rounded-2xl bg-white border border-[#EEF0F4] shadow-[0_6px_20px_-10px_rgba(15,23,42,0.06)] transition-all"
+          {% if loop.index == 3 %}open{% endif %}
+        >
+          <summary class="list-none flex items-center justify-between gap-4 px-5 sm:px-6 py-4 sm:py-4.5 text-left text-xs sm:text-[14px] font-bold text-[#111827] cursor-pointer select-none [&::-webkit-details-marker]:hidden">
+            <span>{{ faq.q }}</span>
+            <span class="text-[#10B981] shrink-0 transition-transform duration-200 group-open:rotate-180" aria-hidden="true">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+              </svg>
+            </span>
+          </summary>
+
+          <div class="px-5 sm:px-6 pb-4 sm:pb-5 pt-0.5 text-xs sm:text-[13px] leading-relaxed text-[#6B7280]">
+            {{ faq.a }}
           </div>
-        </div>
-      </section>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
     </main>
 
 <!-- templates/includes/footer.html -->
