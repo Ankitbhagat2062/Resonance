@@ -1,9 +1,9 @@
+# models/activity.py
 import json
 from app.database import db
 from app.models.base_model import BaseModel
 from app.services.calculators import CALCULATOR_MAP, CALCULATOR_CATALOG
-from app.services.blog_data import BLOG_MAP, BLOG_ARTICLES
-
+from app.services.blog_data import get_all_blog_articles, get_blog_map
 
 class ActivityModel(BaseModel):
     """Tracks calculator usage, blog article reads, and personalized best features."""
@@ -59,12 +59,14 @@ class ActivityModel(BaseModel):
         )
         results = []
         seen = set()
+        blog_map = get_blog_map()
+        all_articles = get_all_blog_articles()
         for row in rows:
-            art = BLOG_MAP.get(row["item_key"])
+            art = blog_map.get(row["item_key"])
             if art:
                 results.append({**art, "reads": int(row["reads"])})
                 seen.add(row["item_key"])
-        for art in BLOG_ARTICLES:
+        for art in all_articles:
             if len(results) >= limit:
                 break
             if art["id"] not in seen:
@@ -151,6 +153,34 @@ class ActivityModel(BaseModel):
             "quiz_completions": quiz_count,
         }
 
+    @classmethod
+    def count_all(cls) -> int:
+        row = db.fetch_one("SELECT COUNT(*) AS cnt FROM activity_logs")
+        return int(row["cnt"]) if row else 0
+
+    @classmethod
+    def recent_with_users(cls, limit: int = 8):
+        return db.fetch_all(
+            """
+            SELECT al.id, al.activity_type, al.item_key, al.item_label, al.created_at,
+                   COALESCE(u.name, 'Guest') AS user_name
+            FROM activity_logs al
+            LEFT JOIN users u ON u.id = al.user_id
+            ORDER BY al.created_at DESC, al.id DESC
+            LIMIT %s
+            """,
+            (limit,),
+        ) or []
+
+    @classmethod
+    def all_for_analytics(cls):
+        return db.fetch_all(
+            """
+            SELECT user_id, activity_type, item_key, item_label, metadata_json, created_at
+            FROM activity_logs
+            ORDER BY created_at DESC
+            """
+        ) or []
     @classmethod
     def clear_for_user(cls, user_id: int):
         db.execute("DELETE FROM activity_logs WHERE user_id = %s", (user_id,))

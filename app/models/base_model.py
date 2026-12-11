@@ -1,3 +1,4 @@
+
 from abc import ABC
 from app.database import db
 

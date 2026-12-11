@@ -1,3 +1,5 @@
+# models/user.py
+
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.database import db
 from app.models.base_model import BaseModel
@@ -39,7 +41,11 @@ class UserModel(BaseModel):
     @classmethod
     def list_all(cls):
         return db.fetch_all("SELECT id, name, email, role, bio, favorite_breed, created_at FROM users ORDER BY created_at DESC")
-
+    
+    @classmethod
+    def count_all(cls) -> int:
+        row = db.fetch_one("SELECT COUNT(*) AS cnt FROM users")
+        return int(row["cnt"]) if row else 0
     @classmethod
     def update_role(cls, user_id: int, role: str):
         safe_role = "admin" if role == "admin" else "user"

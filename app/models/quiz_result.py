@@ -1,3 +1,5 @@
+# models/quiz_result.py
+
 import json
 from app.database import db
 from app.models.base_model import BaseModel
@@ -48,7 +50,23 @@ class QuizResultModel(BaseModel):
             """,
             (recipient_name.strip(), encrypted_email, 1 if sent else 0, status_msg, result_id, user_id),
         )
+    @classmethod
+    def count_all(cls) -> int:
+        row = db.fetch_one("SELECT COUNT(*) AS cnt FROM quiz_results")
+        return int(row["cnt"]) if row else 0
 
+    @classmethod
+    def all_with_users(cls):
+        return db.fetch_all(
+            """
+            SELECT q.id, q.user_id, COALESCE(u.name, 'User') AS user_name,
+                   q.top_breeds_json, q.created_at
+            FROM quiz_results q
+            LEFT JOIN users u ON u.id = q.user_id
+            ORDER BY q.created_at DESC
+            """
+        ) or []
+    
     @classmethod
     def clear_for_user(cls, user_id: int):
         db.execute("DELETE FROM quiz_results WHERE user_id = %s", (user_id,))
@@ -65,3 +83,18 @@ class ContactMessageModel(BaseModel):
             "INSERT INTO contact_messages (name, email, subject, message) VALUES (%s, %s, %s, %s)",
             (name.strip(), email.strip().lower(), subject.strip(), message.strip()),
         )
+    
+    @classmethod
+    def count_all(cls) -> int:
+        row = db.fetch_one("SELECT COUNT(*) AS cnt FROM contact_messages")
+        return int(row["cnt"]) if row else 0
+
+    @classmethod
+    def list_all(cls):
+        return db.fetch_all(
+            """
+            SELECT id, name, email, subject, message, created_at
+            FROM contact_messages
+            ORDER BY created_at DESC, id DESC
+            """
+        ) or []
