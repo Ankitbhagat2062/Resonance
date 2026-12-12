@@ -23,6 +23,9 @@
         <a href="{{ url_for('users.list_users') }}" class="px-4 py-2 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#111827] text-xs font-bold border border-[#E5E7EB]">
           Users ({{ counts.total_users }})
         </a>
+        <a href="{{ url_for('users.blog_list') }}" class="px-4 py-2 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#111827] text-xs font-bold border border-[#E5E7EB]">
+          Manage Blogs
+        </a>
         <a href="{{ url_for('users.create_page') }}" class="px-4 py-2 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#111827] text-xs font-bold border border-[#E5E7EB]">
           + Create Blog
         </a>
@@ -54,7 +57,7 @@
     </div>
 
     <!-- Feature Cards -->
-    <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <a href="{{ url_for('users.analytics') }}" class="rounded-2xl bg-white border border-[#EEF0F4] p-5 hover:border-[#10B981] transition-colors">
         <h2 class="text-sm font-extrabold text-[#0B1120]">Analytics, Charts &amp; Messages</h2>
         <p class="mt-1 text-xs text-[#6B7280]">6 calculator metrics, blog read shares, quiz score charts, and contact inquiries.</p>
@@ -62,6 +65,10 @@
       <a href="{{ url_for('users.list_users') }}" class="rounded-2xl bg-white border border-[#EEF0F4] p-5 hover:border-[#10B981] transition-colors">
         <h2 class="text-sm font-extrabold text-[#0B1120]">User Accounts</h2>
         <p class="mt-1 text-xs text-[#6B7280]">View all registered users, switch roles, or delete accounts.</p>
+      </a>
+      <a href="{{ url_for('users.blog_list') }}" class="rounded-2xl bg-white border border-[#EEF0F4] p-5 hover:border-[#10B981] transition-colors">
+        <h2 class="text-sm font-extrabold text-[#0B1120]">List &amp; Edit Blogs</h2>
+        <p class="mt-1 text-xs text-[#6B7280]">Browse all database-stored blog articles and edit existing posts.</p>
       </a>
       <a href="{{ url_for('users.create_page') }}" class="rounded-2xl bg-white border border-[#EEF0F4] p-5 hover:border-[#10B981] transition-colors">
         <h2 class="text-sm font-extrabold text-[#0B1120]">Create Blog Article</h2>

@@ -2,7 +2,7 @@ import json
 import os
 import re
 from werkzeug.utils import secure_filename
-from flask import g,  current_app, flash, redirect, request, url_for
+from flask import g,  current_app, flash, redirect, request, url_for ,abort
 from app.controllers.base_controller import BaseController
 from app.models.blog_article import BlogArticleModel
 from app.models.user import UserModel
@@ -11,24 +11,48 @@ from app.models.user_record import DogRecordModel
 from app.models.quiz_result import QuizResultModel, ContactMessageModel
 from app.services.calculators import CALCULATOR_CATALOG ,CALCULATOR_CATEGORIES
 from app.services.blog_data import get_blog_map
+import cloudinary
+import cloudinary.uploader
+
 ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 
-def _save_blog_upload(file_storage) -> str | None:
+def _configure_cloudinary() -> None:
+    cloudinary.config(
+        cloud_name=current_app.config.get("CLOUDINARY_CLOUD_NAME", ""),
+        api_key=current_app.config.get("CLOUDINARY_API_KEY", ""),
+        api_secret=current_app.config.get("CLOUDINARY_API_SECRET", ""),
+        secure=True,
+    )
+
+def _upload_blog_image_to_cloudinary(file_storage, folder: str = "resonance/blog") -> str | None:
     if not file_storage or not file_storage.filename:
         return None
+
     safe_name = secure_filename(file_storage.filename)
     _, ext = os.path.splitext(safe_name.lower())
     if ext not in ALLOWED_IMAGE_EXTS:
         return None
+
     stem = re.sub(r"[^a-z0-9-]+", "-", os.path.splitext(safe_name)[0].lower()).strip("-") or "blog-cover"
-    final_name = f"{stem}{ext}"
+    temp_dir = os.path.join(current_app.static_folder, "images", "blog")
+    os.makedirs(temp_dir, exist_ok=True)
+    temp_path = os.path.join(temp_dir, f"tmp_{stem}{ext}")
 
-    upload_dir = os.path.join(current_app.static_folder, "images", "blog")
-    os.makedirs(upload_dir, exist_ok=True)
-    target_path = os.path.join(upload_dir, final_name)
-    file_storage.save(target_path)
-    return f"/static/images/blog/{final_name}"
-
+    file_storage.save(temp_path)
+    try:
+        _configure_cloudinary()
+        result = cloudinary.uploader.upload(
+            temp_path,
+            folder=folder,
+            public_id=stem,
+            overwrite=True,
+            resource_type="image",
+        )
+        return result.get("secure_url")
+    finally:
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+            
 class UserController(BaseController):
     """Admin overview, analytics, and user account management."""
 
@@ -202,53 +226,146 @@ class UserController(BaseController):
             calculator_categories=CALCULATOR_CATEGORIES,
             active_nav="profile",
         )
-        
     @classmethod
     def create_submit(cls):
-            title = request.form.get("title", "").strip()
-            if not title:
-                flash("Title is required.", "error")
+        title = request.form.get("title", "").strip()
+        if not title:
+            flash("Title is required.", "error")
+            return redirect(url_for("users.create_page"))
+
+        image_file = request.files.get("image_file")
+        uploaded_url = None
+        if image_file and image_file.filename:
+            try:
+                uploaded_url = _upload_blog_image_to_cloudinary(image_file)
+            except Exception as exc:
+                flash(f"Cloudinary upload failed: {exc}", "error")
                 return redirect(url_for("users.create_page"))
-    
-            uploaded_url = _save_blog_upload(request.files.get("image_file"))
-            if request.files.get("image_file") and request.files.get("image_file").filename and not uploaded_url:
+
+            if not uploaded_url:
                 flash("Unsupported image format. Use PNG, JPG, JPEG, WEBP, or GIF.", "error")
                 return redirect(url_for("users.create_page"))
 
-            image_path = uploaded_url or request.form.get("image", "").strip() or "/static/images/blog_senior.jpg"
+        image_path = uploaded_url or request.form.get("image", "").strip() or "/static/images/blog_senior.jpg"
 
-            headings = request.form.getlist("section_heading[]")
-            bodies = request.form.getlist("section_body[]")
-            sections = [
-                {"heading": h.strip(), "body": b.strip()}
-                for h, b in zip(headings, bodies)
-                if h.strip() and b.strip()
-            ]
-    
-            questions = request.form.getlist("faq_q[]")
-            answers = request.form.getlist("faq_a[]")
-            faqs = [
-                {"q": q.strip(), "a": a.strip()}
-                for q, a in zip(questions, answers)
-                if q.strip() and a.strip()
-            ]
-    
-            article_id = BlogArticleModel.create_article(
-                {
-                    "id": request.form.get("id", ""),
-                    "title": title,
-                    "subtitle": request.form.get("subtitle", ""),
-                    "category": request.form.get("category", "Longevity Science"),
-                    "author": request.form.get("author", ""),
-                    "published": request.form.get("published", ""),
-                    "read_time": request.form.get("read_time", "5 min read"),
-                    "image": image_path,
-                    "image_alt": request.form.get("image_alt", ""),
-                    "excerpt": request.form.get("excerpt", ""),
-                    "pull_quote": request.form.get("pull_quote", ""),
-                    "sections": sections,
-                    "faqs": faqs,
-                }
-            )
-            flash(f"Blog '{title}' created ({article_id}).", "success")
-            return redirect(url_for("blog.article", article_id=article_id))
+        headings = request.form.getlist("section_heading[]")
+        bodies = request.form.getlist("section_body[]")
+        sections = [
+            {"heading": h.strip(), "body": b.strip()}
+            for h, b in zip(headings, bodies)
+            if h.strip() and b.strip()
+        ]
+
+        questions = request.form.getlist("faq_q[]")
+        answers = request.form.getlist("faq_a[]")
+        faqs = [
+            {"q": q.strip(), "a": a.strip()}
+            for q, a in zip(questions, answers)
+            if q.strip() and a.strip()
+        ]
+
+        article_id = BlogArticleModel.create_article(
+            {
+                "id": request.form.get("id", ""),
+                "title": title,
+                "subtitle": request.form.get("subtitle", ""),
+                "category": request.form.get("category", "Longevity Science"),
+                "author": request.form.get("author", ""),
+                "published": request.form.get("published", ""),
+                "read_time": request.form.get("read_time", "5 min read"),
+                "image": image_path,
+                "image_alt": request.form.get("image_alt", ""),
+                "excerpt": request.form.get("excerpt", ""),
+                "pull_quote": request.form.get("pull_quote", ""),
+                "sections": sections,
+                "faqs": faqs,
+            }
+        )
+        flash(f"Blog '{title}' created ({article_id}).", "success")
+        return redirect(url_for("blog.article", article_id=article_id))                            
+
+    #
+    @classmethod
+    def blog_list(cls):
+        blogs = BlogArticleModel.list_all_dicts()
+        return cls.render(
+            "admin/admin_blog_list.html",
+            blogs=blogs,
+            active_nav="profile",
+        )
+
+    @classmethod
+    def edit_page(cls, blog_id: str):
+        article = BlogArticleModel.get_by_id(blog_id)
+        if not article:
+            abort(404)
+        return cls.render(
+            "admin/admin_edit_blog.html",
+            article=article,
+            calculator_categories=CALCULATOR_CATEGORIES,
+            active_nav="profile",
+        )
+
+    @classmethod
+    def edit_submit(cls, blog_id: str):
+        article = BlogArticleModel.get_by_id(blog_id)
+        if not article:
+            abort(404)
+
+        title = request.form.get("title", "").strip()
+        if not title:
+            flash("Title is required.", "error")
+            return redirect(url_for("users.edit_page", blog_id=blog_id))
+
+        image_file = request.files.get("image_file")
+        uploaded_url = None
+        if image_file and image_file.filename:
+            try:
+                uploaded_url = _upload_blog_image_to_cloudinary(image_file)
+            except Exception as exc:
+                flash(f"Cloudinary upload failed: {exc}", "error")
+                return redirect(url_for("users.edit_page", blog_id=blog_id))
+
+            if not uploaded_url:
+                flash("Unsupported image format. Use PNG, JPG, JPEG, WEBP, or GIF.", "error")
+                return redirect(url_for("users.edit_page", blog_id=blog_id))
+
+        image_path = uploaded_url or request.form.get("image", "").strip() or article["image"]
+
+        headings = request.form.getlist("section_heading[]")
+        bodies = request.form.getlist("section_body[]")
+        sections = [
+            {"heading": h.strip(), "body": b.strip()}
+            for h, b in zip(headings, bodies)
+            if h.strip() and b.strip()
+        ]
+
+        questions = request.form.getlist("faq_q[]")
+        answers = request.form.getlist("faq_a[]")
+        faqs = [
+            {"q": q.strip(), "a": a.strip()}
+            for q, a in zip(questions, answers)
+            if q.strip() and a.strip()
+        ]
+
+        BlogArticleModel.update_article(
+            blog_id,
+            {
+                "title": title,
+                "subtitle": request.form.get("subtitle", ""),
+                "category": request.form.get("category", article["category"]),
+                "author": request.form.get("author", ""),
+                "published": request.form.get("published", ""),
+                "read_time": request.form.get("read_time", "6 min read"),
+                "image": image_path,
+                "image_alt": request.form.get("image_alt", ""),
+                "excerpt": request.form.get("excerpt", ""),
+                "pull_quote": request.form.get("pull_quote", ""),
+                "sections": sections,
+                "faqs": faqs,
+            },
+        )
+        flash(f"Blog '{title}' updated.", "success")
+        return redirect(url_for("users.blog_list"))
+
+

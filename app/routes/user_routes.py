@@ -12,3 +12,21 @@ user_bp.add_url_rule("/admin/users/<int:user_id>/delete", endpoint="delete_user"
 
 user_bp.add_url_rule("/admin/blog/new", endpoint="create_page", view_func=login_required(admin_required(UserController.create_page)), methods=["GET"])
 user_bp.add_url_rule("/admin/blog/new", endpoint="create_submit", view_func=login_required(admin_required(UserController.create_submit)), methods=["POST"])
+user_bp.add_url_rule(
+    "/admin/blog",
+    endpoint="blog_list",
+    view_func=login_required(admin_required(UserController.blog_list)),
+    methods=["GET"],
+)
+user_bp.add_url_rule(
+    "/admin/blog/edit/<blog_id>",
+    endpoint="edit_page",
+    view_func=login_required(admin_required(UserController.edit_page)),
+    methods=["GET"],
+)
+user_bp.add_url_rule(
+    "/admin/blog/edit/<blog_id>",
+    endpoint="edit_submit",
+    view_func=login_required(admin_required(UserController.edit_submit)),
+    methods=["POST"],
+)
