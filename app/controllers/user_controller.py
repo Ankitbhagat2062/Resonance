@@ -1,17 +1,33 @@
 import json
-from flask import g, flash, redirect, url_for
+import os
+import re
+from werkzeug.utils import secure_filename
+from flask import g,  current_app, flash, redirect, request, url_for
 from app.controllers.base_controller import BaseController
+from app.models.blog_article import BlogArticleModel
 from app.models.user import UserModel
 from app.models.activity import ActivityModel
 from app.models.user_record import DogRecordModel
 from app.models.quiz_result import QuizResultModel, ContactMessageModel
-from app.services.calculators import CALCULATOR_CATALOG
+from app.services.calculators import CALCULATOR_CATALOG ,CALCULATOR_CATEGORIES
 from app.services.blog_data import get_blog_map
-from flask import flash, redirect, request, url_for
-from app.controllers.base_controller import BaseController
-from app.models.blog_article import BlogArticleModel
+ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 
+def _save_blog_upload(file_storage) -> str | None:
+    if not file_storage or not file_storage.filename:
+        return None
+    safe_name = secure_filename(file_storage.filename)
+    _, ext = os.path.splitext(safe_name.lower())
+    if ext not in ALLOWED_IMAGE_EXTS:
+        return None
+    stem = re.sub(r"[^a-z0-9-]+", "-", os.path.splitext(safe_name)[0].lower()).strip("-") or "blog-cover"
+    final_name = f"{stem}{ext}"
 
+    upload_dir = os.path.join(current_app.static_folder, "images", "blog")
+    os.makedirs(upload_dir, exist_ok=True)
+    target_path = os.path.join(upload_dir, final_name)
+    file_storage.save(target_path)
+    return f"/static/images/blog/{final_name}"
 
 class UserController(BaseController):
     """Admin overview, analytics, and user account management."""
@@ -181,15 +197,26 @@ class UserController(BaseController):
 
     @classmethod
     def create_page(cls):
-            return cls.render("admin/admin_create_blog.html", active_nav="profile")
-    
+        return cls.render(
+            "admin/admin_create_blog.html",
+            calculator_categories=CALCULATOR_CATEGORIES,
+            active_nav="profile",
+        )
+        
     @classmethod
     def create_submit(cls):
             title = request.form.get("title", "").strip()
             if not title:
                 flash("Title is required.", "error")
-                return redirect(url_for("blog_admin.create_page"))
+                return redirect(url_for("users.create_page"))
     
+            uploaded_url = _save_blog_upload(request.files.get("image_file"))
+            if request.files.get("image_file") and request.files.get("image_file").filename and not uploaded_url:
+                flash("Unsupported image format. Use PNG, JPG, JPEG, WEBP, or GIF.", "error")
+                return redirect(url_for("users.create_page"))
+
+            image_path = uploaded_url or request.form.get("image", "").strip() or "/static/images/blog_senior.jpg"
+
             headings = request.form.getlist("section_heading[]")
             bodies = request.form.getlist("section_body[]")
             sections = [
@@ -215,7 +242,7 @@ class UserController(BaseController):
                     "author": request.form.get("author", ""),
                     "published": request.form.get("published", ""),
                     "read_time": request.form.get("read_time", "5 min read"),
-                    "image": request.form.get("image", ""),
+                    "image": image_path,
                     "image_alt": request.form.get("image_alt", ""),
                     "excerpt": request.form.get("excerpt", ""),
                     "pull_quote": request.form.get("pull_quote", ""),

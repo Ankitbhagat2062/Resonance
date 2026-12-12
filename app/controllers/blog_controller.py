@@ -2,7 +2,7 @@ import random
 from flask import g, abort
 from app.controllers.base_controller import BaseController
 from app.models.activity import ActivityModel
-from app.services.calculators import CALCULATOR_CATALOG
+from app.services.calculators import CALCULATOR_CATALOG , CATEGORY_TO_CALC_SLUG
 from app.services.blog_data import get_all_blog_articles, get_blog_map
 
 class BlogController(BaseController):
@@ -40,8 +40,17 @@ class BlogController(BaseController):
             abort(404)
         ActivityModel.record(g.current_user["id"], "blog", article["id"], article["title"])
         related_articles = [a for a in all_articles if a["id"] != article["id"]][:2]
-        random_calculators = random.sample(CALCULATOR_CATALOG, k=min(3, len(CALCULATOR_CATALOG)))
+        article_category = (article.get("category") or "").strip()
+        matched_slug = CATEGORY_TO_CALC_SLUG.get(article_category)
+        matched_calcs = [
+            c for c in CALCULATOR_CATALOG
+            if c["category"] == article_category or c["slug"] == matched_slug
+        ]
+        other_calcs = [c for c in CALCULATOR_CATALOG if c not in matched_calcs]
+        random.shuffle(other_calcs)
 
+        limit = min(3, len(CALCULATOR_CATALOG))
+        random_calculators = (matched_calcs + other_calcs)[:limit]
         return cls.render(
             "blog/article.html",
             article=article,

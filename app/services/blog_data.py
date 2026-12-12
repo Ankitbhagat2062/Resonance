@@ -74,43 +74,6 @@ BLOG_ARTICLES = [
         ],
     },
     {
-        "id": "puppy-growth-plates",
-        "title": "Protecting Growth Plates During Your Puppy's Rapid First Year",
-        "subtitle": "Tracking weekly weight milestones and timing high-impact exercise safely.",
-        "category": "Development",
-        "author": "Dr. Elena Brooks, Orthopedics",
-        "published": "October 2026",
-        "read_time": "5 min read",
-        "image": "/static/images/blog_growth.jpg",
-        "image_alt": "Golden Retriever puppy seated beside an oak growth chart and measuring tape",
-        "excerpt": "Soft epiphyseal cartilage stays open far longer in large and giant puppies than most owners expect. Steady, lean growth reduces lifelong joint strain.",
-        "pull_quote": "Controlled, lean puppy growth is the single strongest orthopedic gift you can give a large-breed dog.",
-        "sections": [
-            {
-                "heading": "What Growth Plates Actually Are",
-                "body": "Growth plates are soft zones of dividing cartilage near the ends of long bones. Until mineral bone fuses across those zones, repetitive high-impact leaps or stairs can create uneven stress.",
-            },
-            {
-                "heading": "Reading Weekly Weight Velocity",
-                "body": "Toy breeds finish 90% of skeletal growth by 8 months, whereas giant breeds continue filling out past 18 months. Plotting weight every two weeks ensures steady trajectory without excess fat load.",
-            },
-            {
-                "heading": "Safe Enrichment Before Closure",
-                "body": "Prioritize sniff walks on grass, soft ground play, swimming, and short training sessions rather than forced jogging on pavement.",
-            },
-        ],
-        "faqs": [
-            {
-                "q": "When is it safe to start jogging with my puppy?",
-                "a": "Most veterinarians recommend waiting until growth plates close—around 10 months for small breeds and 14–18 months for large or giant breeds.",
-            },
-            {
-                "q": "Should puppies eat large-breed puppy formulas?",
-                "a": "Yes. Large-breed puppy diets moderate calcium and phosphorus ratios to prevent overly rapid bone elongation.",
-            },
-        ],
-    },
-    {
         "id": "senior-mobility-care",
         "title": "Quiet Strength: Nutritional and Joint Stewardship for Senior Dogs",
         "subtitle": "Early stiffness signals, low-impact conditioning, and preserving lean muscle mass after age seven.",
