@@ -34,7 +34,7 @@ BLOG_ARTICLES = [
                 "q": "Can nutrition influence biological aging speed?",
                 "a": "Yes. Landmark lifelong feeding studies show that keeping dogs at an ideal lean body condition extends median healthy lifespan by nearly two years.",
             },
-        ],
+        ],  
     },
     {
         "id": "precision-fresh-nutrition",

@@ -368,4 +368,25 @@ class UserController(BaseController):
         flash(f"Blog '{title}' updated.", "success")
         return redirect(url_for("users.blog_list"))
 
+    @classmethod
+    def delete_blog(cls, blog_id: str):
+        article = BlogArticleModel.get_by_id(blog_id)
+        if not article:
+            abort(404)
+        BlogArticleModel.delete_article(blog_id)
+        flash(f"Blog '{article['title']}' deleted.", "info")
+        return redirect(url_for("users.blog_list"))
+
+    @classmethod
+    def bulk_delete_blogs(cls):
+        selected_ids = request.form.getlist("blog_ids")
+        if not selected_ids:
+            flash("Please select at least one blog to delete.", "error")
+            return redirect(url_for("users.blog_list"))
+        deleted_count = BlogArticleModel.delete_articles(selected_ids)
+        flash(f"Deleted {deleted_count} selected blog(s).", "info")
+        return redirect(url_for("users.blog_list"))
+
+
+
 

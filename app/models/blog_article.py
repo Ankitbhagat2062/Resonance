@@ -173,4 +173,21 @@ class BlogArticleModel(BaseModel):
             ),
         )
 
+    @classmethod
+    def delete_article(cls, article_id: str) -> None:
+        cls.ensure_table()
+        db.execute("DELETE FROM blog_articles WHERE id = %s", (article_id,))
+
+    @classmethod
+    def delete_articles(cls, article_ids: list[str]) -> int:
+        cls.ensure_table()
+        cleaned = [str(aid).strip() for aid in article_ids if str(aid).strip()]
+        if not cleaned:
+            return 0
+        placeholders = ", ".join(["%s"] * len(cleaned))
+        db.execute(f"DELETE FROM blog_articles WHERE id IN ({placeholders})", tuple(cleaned))
+        return len(cleaned)
+
+
+
         
