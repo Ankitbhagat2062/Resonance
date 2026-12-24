@@ -119,7 +119,10 @@ class QuizController(BaseController):
                     status_msg=status_msg,
                 )
                 latest = QuizResultModel.latest_for_user(user["id"])
-                flash(f"Full Breed Match Report prepared for {form.recipient_email.data}.", "success")
+                if sent:
+                    flash(f"Full Breed Match Report sent to {form.recipient_email.data}.", "success")
+                else:
+                    flash(f"Could not send email to {form.recipient_email.data}: {status_msg}", "error")
             else:
                 flash("Please enter a valid name and email address to receive your full report.", "error")
 
