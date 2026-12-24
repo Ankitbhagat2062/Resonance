@@ -31,11 +31,16 @@ class Config:
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true"
 
     # Optional SMTP email delivery for Quiz Report
-    SMTP_HOST = os.environ.get("SMTP_HOST", "")
+    SMTP_HOST = os.environ.get("SMTP_HOST", "smtp.gmail.com")
     SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
     SMTP_USER = os.environ.get("SMTP_USER", "")
     SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
-    SMTP_FROM = os.environ.get("SMTP_FROM", "reports@resonance.pet")
+    SMTP_FROM = os.environ.get("SMTP_FROM", "")
+
+    # Cloudinary media upload configuration
+    CLOUDINARY_CLOUD_NAME = os.environ.get("CLOUDINARY_CLOUD_NAME", "")
+    CLOUDINARY_API_KEY = os.environ.get("CLOUDINARY_API_KEY", "")
+    CLOUDINARY_API_SECRET = os.environ.get("CLOUDINARY_API_SECRET", "")
 
     APP_NAME = "Resonance"
     PORT = int(os.environ.get("FLASK_PORT", "5000"))

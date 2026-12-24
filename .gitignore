@@ -1,4 +1,7 @@
 __pycache__/
 *.py[cod]
 venv/
+config.py
 .gitignore
+.env
+resonance.db
